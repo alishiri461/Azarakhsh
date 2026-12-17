@@ -40,10 +40,6 @@ func _register_services() -> void:
 	input_router.name = "InputRouter"
 	add_child(input_router)
 
-	pause_controller = PAUSE_CONTROLLER.new()
-	pause_controller.name = "PauseController"
-	add_child(pause_controller)
-
 	save_service = SAVE_SERVICE.new()
 	save_service.name = "SaveService"
 	add_child(save_service)
@@ -56,6 +52,10 @@ func _register_services() -> void:
 	localization_service = LOCALIZATION_SERVICE.new()
 	localization_service.name = "LocalizationService"
 	add_child(localization_service)
+
+	pause_controller = PAUSE_CONTROLLER.new()
+	pause_controller.name = "PauseController"
+	add_child(pause_controller)
 
 	wallet_service = WALLET_SERVICE.new()
 	wallet_service.name = "WalletService"

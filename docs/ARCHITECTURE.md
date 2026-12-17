@@ -34,7 +34,7 @@ Modular Monolith. Runtime services are ordinary Nodes composed by GameRoot; no g
 
 ## Persistence contract
 
-The current save document stores a schema version, timestamp and plain data dictionaries for player position/health, wallet balance and wanted level. The service bounds file size, validates the schema, writes through a temporary file and keeps one previous backup. Mission progress and vehicle occupancy/transform are not persisted yet. Locale preference is stored separately in user settings.
+The current save document stores a schema version, timestamp and plain data dictionaries for player position/health, wallet balance and wanted level. The service bounds file size, validates the schema, writes through a temporary file and keeps one previous backup. Mission progress is not persisted yet. Player occupancy, vehicle transform/speed, wallet and wanted level are included in the current snapshot. Locale preference is stored separately in user settings.
 
 ## Known prototype limitations
 

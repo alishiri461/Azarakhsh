@@ -18,6 +18,7 @@ Modular Monolith. Runtime services are ordinary Nodes composed by GameRoot; no g
 - WantedManager: local wanted-level state and decay timer; it does not spawn police.
 - LocalizationService: offline Persian/English dictionary and persisted locale preference.
 - PlayerController: character movement, third-person camera, health and vehicle interaction.
+- WeaponController: physics-frame hitscan with cooldown and HealthComponent damage routing.
 - VehicleController: arcade vehicle movement, driver lifecycle and vehicle camera.
 - TouchControls: mobile-only virtual joystick, camera drag and action buttons.
 - GameHUD: presentation-only status display.
@@ -38,9 +39,10 @@ The current save document stores a schema version, timestamp and plain data dict
 
 ## Known prototype limitations
 
-- World and character are primitive greybox geometry.
+- World, character and training target are primitive greybox geometry.
 - Vehicle physics is arcade kinematic movement, not a production suspension/wheel simulation.
 - Camera collision avoidance and production camera smoothing are not implemented.
+- Combat is a single hitscan prototype without ammo, weapon switching, animation, audio or enemy AI.
 - TV Remote focus flow is implemented for menus but must be verified on actual TV hardware.
 - Mission resources and authored mission content are not yet supplied.
 - Wanted level is state only; police pursuit AI is not implemented.

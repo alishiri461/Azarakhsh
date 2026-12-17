@@ -6,6 +6,8 @@ const SAVE_SERVICE_SCRIPT := preload("res://scripts/save/save_service.gd")
 const MISSION_MANAGER_SCRIPT := preload("res://scripts/missions/mission_manager.gd")
 const MISSION_DEFINITION_SCRIPT := preload("res://scripts/missions/mission_definition.gd")
 const MISSION_OBJECTIVE_SCRIPT := preload("res://scripts/missions/mission_objective.gd")
+const HEALTH_COMPONENT_SCRIPT := preload("res://scripts/core/health_component.gd")
+const WALLET_SERVICE_SCRIPT := preload("res://scripts/core/wallet_service.gd")
 
 var _failures: Array[String] = []
 var _passed_count := 0
@@ -16,6 +18,8 @@ func _initialize() -> void:
 func _run_tests() -> void:
 	_test_mission_lifecycle()
 	_test_save_round_trip_and_recovery()
+	_test_health_component()
+	_test_wallet_service()
 	_report_and_exit()
 
 func _test_mission_lifecycle() -> void:
@@ -67,6 +71,29 @@ func _test_save_round_trip_and_recovery() -> void:
 		if FileAccess.file_exists(save_path):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(save_path))
 	service.queue_free()
+
+func _test_health_component() -> void:
+	var health: Node = HEALTH_COMPONENT_SCRIPT.new()
+	root.add_child(health)
+	_expect(is_equal_approx(float(health.get("current_health")), 100.0), "HealthComponent initializes to maximum health.")
+	_expect(bool(health.call("apply_damage", 25.0)), "HealthComponent accepts positive damage.")
+	_expect(is_equal_approx(float(health.get("current_health")), 75.0), "HealthComponent applies damage accurately.")
+	_expect(bool(health.call("heal", 10.0)), "HealthComponent accepts healing.")
+	_expect(is_equal_approx(float(health.get("current_health")), 85.0), "HealthComponent applies healing accurately.")
+	_expect(bool(health.call("apply_damage", 100.0)), "HealthComponent accepts lethal damage.")
+	_expect(bool(health.call("is_dead")), "HealthComponent enters the dead state.")
+	_expect(not bool(health.call("heal", 10.0)), "Dead entities cannot be healed by the base component.")
+	health.queue_free()
+
+func _test_wallet_service() -> void:
+	var wallet: Node = WALLET_SERVICE_SCRIPT.new()
+	root.add_child(wallet)
+	_expect(bool(wallet.call("add_money", 100)), "WalletService accepts a positive credit.")
+	_expect(bool(wallet.call("spend_money", 40)), "WalletService accepts an affordable debit.")
+	_expect(int(wallet.get("balance")) == 60, "WalletService maintains the correct balance.")
+	_expect(not bool(wallet.call("spend_money", 100)), "WalletService rejects spending beyond the balance.")
+	_expect(not bool(wallet.call("add_money", -5)), "WalletService rejects negative credits.")
+	wallet.queue_free()
 
 func _expect(condition: bool, message: String) -> void:
 	if condition:

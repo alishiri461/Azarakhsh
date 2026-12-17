@@ -1,7 +1,6 @@
 extends Control
 ## Android touch adapter. Sends semantic input to InputRouter; no gameplay rules live here.
 
-const STICK_CENTER := Vector2(118.0, -138.0)
 const STICK_RADIUS := 76.0
 
 var _router: Node
@@ -24,6 +23,17 @@ func _ready() -> void:
 	_create_action_button("vehicle_brake", "BRAKE", Vector2(-330, -285))
 	_layout_controls()
 	queue_redraw()
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and _router != null:
+		for action_name: String in _buttons:
+			_router.call("set_virtual_action", action_name, false)
+		_router.call("set_virtual_axis", "move", Vector2.ZERO)
+		_router.call("set_virtual_axis", "steer", Vector2.ZERO)
+		_move_touch_index = -1
+		_look_touch_index = -1
+		_move_vector = Vector2.ZERO
+		queue_redraw()
 
 func _layout_controls() -> void:
 	var viewport_size := get_viewport_rect().size
@@ -48,11 +58,11 @@ func _create_action_button(action_name: String, caption: String, offset: Vector2
 
 func _on_action_button_down(action_name: String) -> void:
 	if _router != null:
-		_router.set_virtual_action(action_name, true)
+		_router.call("set_virtual_action", action_name, true)
 
 func _on_action_button_up(action_name: String) -> void:
 	if _router != null:
-		_router.set_virtual_action(action_name, false)
+		_router.call("set_virtual_action", action_name, false)
 
 func _gui_input(event: InputEvent) -> void:
 	if _router == null:
@@ -73,8 +83,8 @@ func _gui_input(event: InputEvent) -> void:
 			if touch.index == _move_touch_index:
 				_move_touch_index = -1
 				_move_vector = Vector2.ZERO
-				_router.set_virtual_axis("move", Vector2.ZERO)
-				_router.set_virtual_axis("steer", Vector2.ZERO)
+				_router.call("set_virtual_axis", "move", Vector2.ZERO)
+				_router.call("set_virtual_axis", "steer", Vector2.ZERO)
 				queue_redraw()
 				accept_event()
 			if touch.index == _look_touch_index:
@@ -87,14 +97,14 @@ func _gui_input(event: InputEvent) -> void:
 			_update_move(drag.position, viewport_size)
 			accept_event()
 		elif drag.index == _look_touch_index:
-			_router.add_look_delta(drag.relative)
+			_router.call("add_look_delta", drag.relative)
 			accept_event()
 
 func _update_move(position: Vector2, viewport_size: Vector2) -> void:
 	var center := Vector2(118.0, viewport_size.y - 138.0)
 	_move_vector = ((position - center) / STICK_RADIUS).limit_length(1.0)
-	_router.set_virtual_axis("move", _move_vector)
-	_router.set_virtual_axis("steer", _move_vector)
+	_router.call("set_virtual_axis", "move", _move_vector)
+	_router.call("set_virtual_axis", "steer", _move_vector)
 	queue_redraw()
 
 func _draw() -> void:

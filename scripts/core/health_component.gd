@@ -39,9 +39,10 @@ func heal(amount: float) -> bool:
 	return true
 
 func set_health(value: float) -> void:
+	var was_alive := not is_dead()
 	current_health = clampf(value, 0.0, maximum_health)
 	health_changed.emit(current_health, maximum_health)
-	if is_dead():
+	if was_alive and is_dead():
 		died.emit(null)
 
 func is_dead() -> bool:

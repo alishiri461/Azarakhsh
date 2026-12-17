@@ -91,13 +91,13 @@ func _read_valid_document(path: String) -> Dictionary:
 	var raw := file.get_as_text()
 	file.close()
 	var parsed: Variant = JSON.parse_string(raw)
-	if not parsed is Dictionary:
+	if not (parsed is Dictionary):
 		return {}
 
 	var document: Dictionary = parsed
 	if int(document.get("schema_version", -1)) != CURRENT_VERSION:
 		return {}
-	if not document.get("data") is Dictionary:
+	if not (document.get("data") is Dictionary):
 		return {}
 	if int(document.get("saved_at_unix", -1)) <= 0:
 		return {}

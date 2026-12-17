@@ -16,6 +16,8 @@ The runner covers:
 - Health damage, healing and death-state behavior.
 - Wallet credits, debits and insufficient-funds rejection.
 - Wanted-level bounds, restoration and clearing.
+- InputRouter virtual action edges and movement-axis clamping.
+- Vehicle transform persistence validation.
 
 ## Manual runtime smoke test
 
@@ -26,6 +28,7 @@ The runner covers:
 - [ ] Jump is limited to grounded state.
 - [ ] Vehicle can be entered and exited with the interaction action.
 - [ ] Vehicle accelerates, brakes, reverses and steers.
+- [ ] Hitscan fire damages the training target and respects cooldown.
 - [ ] Touch controls appear on a touchscreen device.
 - [ ] Touch movement, camera-look, jump, run and vehicle controls work.
 - [ ] HUD reflects health, wallet and wanted-level changes.

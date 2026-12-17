@@ -73,13 +73,13 @@ func _build_initial_world() -> void:
 	world.name = "World"
 	add_child(world)
 
-	player_instance = PLAYER_SCENE.instantiate()
+	player_instance = PLAYER_SCENE.instantiate() as Node3D
 	player_instance.name = "Player"
 	player_instance.position = Vector3(0.0, 1.0, 4.0)
 	player_instance.connect("died", _on_player_died)
 	add_child(player_instance)
 
-	vehicle_instance = VEHICLE_SCENE.instantiate()
+	vehicle_instance = VEHICLE_SCENE.instantiate() as Node3D
 	vehicle_instance.name = "TestVehicle"
 	vehicle_instance.position = Vector3(5.0, 0.5, 0.0)
 	add_child(vehicle_instance)

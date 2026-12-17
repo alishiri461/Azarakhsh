@@ -9,7 +9,7 @@ Gameplay consumes semantic actions only: movement, look, jump, run, interact, ve
 - Keyboard: development and desktop testing.
 - Gamepad: primary Android TV gameplay input; left stick movement/steering, right stick camera, face buttons for actions and triggers for driving.
 - Touch: virtual joystick, camera drag region and action buttons through TouchControls.
-- TV Remote: menu navigation and simple UI activation only; it is not treated as a full gameplay controller.
+- TV Remote: D-Pad focus navigation and activation in MainMenu/PauseMenu; not a full gameplay controller.
 
 ## Rules
 
@@ -17,4 +17,5 @@ Gameplay consumes semantic actions only: movement, look, jump, run, interact, ve
 - InputRouter is the single mapping boundary.
 - Touch button actions must be released on button-up and app focus loss.
 - Virtual axes are clamped to unit length.
+- PauseController is the single owner of pause transitions.
 - Device-specific deadzones, trigger polarity, reconnect and focus-loss behavior require real-device qualification.

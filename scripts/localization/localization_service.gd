@@ -9,7 +9,7 @@ const STRINGS := {
 	"en": {
 		"game.title": "AZARAKHSH",
 		"hud.interact": "E — Enter / Exit vehicle",
-		"hud.controls": "WASD / Arrow Keys: Move   |   Space: Jump   |   Esc: Pause",
+		"hud.controls": "WASD: Move  |  Shift: Run  |  Space: Jump  |  E: Interact  |  Mouse1/RB: Fire  |  Esc/Start: Pause",
 		"hud.vehicle": "WASD: Drive   |   E: Exit",
 		"hud.loading": "Loading...",
 		"hud.health": "Health: %d / %d",
@@ -19,7 +19,7 @@ const STRINGS := {
 	"fa": {
 		"game.title": "آذرخش",
 		"hud.interact": "E — ورود / خروج خودرو",
-		"hud.controls": "WASD / کلیدهای جهت: حرکت   |   Space: پرش   |   Esc: توقف",
+		"hud.controls": "WASD: حرکت  |  Shift: دویدن  |  Space: پرش  |  E: تعامل  |  Mouse1/RB: شلیک  |  Esc/Start: توقف",
 		"hud.vehicle": "WASD: رانندگی   |   E: خروج",
 		"hud.loading": "در حال بارگذاری...",
 		"hud.health": "سلامتی: %d / %d",

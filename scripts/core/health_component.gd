@@ -16,7 +16,7 @@ func _ready() -> void:
 	health_changed.emit(current_health, maximum_health)
 
 func apply_damage(amount: float, source: Node = null) -> bool:
-	if amount <= 0.0 or is_dead():
+	if not is_finite(amount) or amount <= 0.0 or is_dead():
 		return false
 	var applied := minf(amount, current_health)
 	current_health = maxf(0.0, current_health - applied)
@@ -27,7 +27,7 @@ func apply_damage(amount: float, source: Node = null) -> bool:
 	return true
 
 func heal(amount: float) -> bool:
-	if amount <= 0.0 or is_dead():
+	if not is_finite(amount) or amount <= 0.0 or is_dead():
 		return false
 	var previous := current_health
 	current_health = minf(maximum_health, current_health + amount)
@@ -39,6 +39,8 @@ func heal(amount: float) -> bool:
 	return true
 
 func set_health(value: float) -> void:
+	if not is_finite(value):
+		return
 	var was_alive := not is_dead()
 	current_health = clampf(value, 0.0, maximum_health)
 	health_changed.emit(current_health, maximum_health)

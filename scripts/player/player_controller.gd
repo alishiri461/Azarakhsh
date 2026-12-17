@@ -2,6 +2,8 @@ class_name PlayerController
 extends CharacterBody3D
 ## Third-person movement controller. Animation and production character assets are separate.
 
+signal died(source: Node)
+
 @export_range(1.0, 12.0, 0.1) var walk_speed := 4.5
 @export_range(1.0, 18.0, 0.1) var run_speed := 7.0
 @export_range(1.0, 30.0, 0.1) var acceleration := 18.0
@@ -10,6 +12,7 @@ extends CharacterBody3D
 @export_range(0.5, 5.0, 0.1) var stick_look_speed := 2.2
 
 @onready var camera_pivot: Node3D = $CameraPivot
+@onready var health_component: HealthComponent = $HealthComponent
 
 var _gravity: float = float(ProjectSettings.get_setting("physics/3d/default_gravity", 9.8))
 var _is_in_vehicle := false
@@ -17,7 +20,14 @@ var _input_router: Node
 
 func _ready() -> void:
 	_input_router = get_tree().root.find_child("InputRouter", true, false)
+	health_component.died.connect(_on_health_depleted)
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+func apply_damage(amount: float, source: Node = null) -> bool:
+	return health_component.apply_damage(amount, source)
+
+func heal(amount: float) -> bool:
+	return health_component.heal(amount)
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
@@ -30,7 +40,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		)
 
 func _physics_process(delta: float) -> void:
-	if _is_in_vehicle:
+	if _is_in_vehicle or health_component.is_dead():
 		return
 
 	_update_camera_from_controller(delta)
@@ -73,7 +83,8 @@ func _update_camera_from_controller(delta: float) -> void:
 		deg_to_rad(-55.0),
 		deg_to_rad(35.0)
 	)
-	_apply_camera_delta(_input_router.call("consume_look_delta"))
+	var touch_delta: Vector2 = _input_router.call("consume_look_delta")
+	_apply_camera_delta(touch_delta)
 
 func _apply_camera_delta(delta: Vector2) -> void:
 	camera_pivot.rotate_y(-delta.x * mouse_sensitivity)
@@ -85,7 +96,8 @@ func _apply_camera_delta(delta: Vector2) -> void:
 
 func _get_move_input() -> Vector2:
 	if _input_router != null:
-		return _input_router.call("get_move_vector")
+		var movement: Vector2 = _input_router.call("get_move_vector")
+		return movement
 	return Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 
 func _is_action_pressed(action_name: String) -> bool:
@@ -120,3 +132,7 @@ func _set_vehicle(vehicle: Node3D) -> void:
 	set_physics_process(not _is_in_vehicle)
 	if not _is_in_vehicle:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+func _on_health_depleted(source: Node) -> void:
+	set_physics_process(false)
+	died.emit(source)

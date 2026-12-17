@@ -1,5 +1,5 @@
 extends Node
-## Versioned local save service with validation and atomic replacement.
+## Versioned local save service with validated reads and atomic replacement.
 ## Never serialize live Nodes; persist plain, versioned data only.
 
 signal save_completed(path: String)
@@ -11,6 +11,7 @@ const SAVE_PATH := "user://savegame.json"
 const TEMP_PATH := "user://savegame.tmp"
 const BACKUP_PATH := "user://savegame.bak"
 const CURRENT_VERSION := 1
+const MAX_SAVE_BYTES := 2 * 1024 * 1024
 
 func save_game(payload: Dictionary) -> bool:
 	var document := {
@@ -19,6 +20,10 @@ func save_game(payload: Dictionary) -> bool:
 		"data": payload.duplicate(true),
 	}
 	var encoded := JSON.stringify(document, "\t")
+	if encoded.is_empty():
+		_emit_save_error("Save payload could not be encoded as JSON.")
+		return false
+
 	var file := FileAccess.open(TEMP_PATH, FileAccess.WRITE)
 	if file == null:
 		_emit_save_error("Cannot open temporary save file: %s" % error_string(FileAccess.get_open_error()))
@@ -58,33 +63,46 @@ func save_game(payload: Dictionary) -> bool:
 	return true
 
 func load_game() -> Dictionary:
-	if not FileAccess.file_exists(SAVE_PATH):
-		load_failed.emit("Save file does not exist.")
+	var document := _read_valid_document(SAVE_PATH)
+	if document.is_empty() and FileAccess.file_exists(BACKUP_PATH):
+		document = _read_valid_document(BACKUP_PATH)
+		if not document.is_empty():
+			push_warning("Primary save is invalid; recovered the previous backup.")
+
+	if document.is_empty():
+		load_failed.emit("No valid primary or backup save was found.")
 		return {}
 
-	var file := FileAccess.open(SAVE_PATH, FileAccess.READ)
+	var data: Dictionary = document["data"]
+	load_completed.emit(data)
+	return data.duplicate(true)
+
+func _read_valid_document(path: String) -> Dictionary:
+	if not FileAccess.file_exists(path):
+		return {}
+
+	var file := FileAccess.open(path, FileAccess.READ)
 	if file == null:
-		load_failed.emit("Cannot open save file: %s" % error_string(FileAccess.get_open_error()))
+		return {}
+	if file.get_length() <= 0 or file.get_length() > MAX_SAVE_BYTES:
+		file.close()
 		return {}
 
 	var raw := file.get_as_text()
 	file.close()
 	var parsed: Variant = JSON.parse_string(raw)
 	if not parsed is Dictionary:
-		load_failed.emit("Save file is not a valid JSON object.")
 		return {}
 
 	var document: Dictionary = parsed
 	if int(document.get("schema_version", -1)) != CURRENT_VERSION:
-		load_failed.emit("Unsupported save schema version.")
 		return {}
 	if not document.get("data") is Dictionary:
-		load_failed.emit("Save payload is missing or invalid.")
+		return {}
+	if int(document.get("saved_at_unix", -1)) <= 0:
 		return {}
 
-	var data: Dictionary = document["data"]
-	load_completed.emit(data)
-	return data.duplicate(true)
+	return document
 
 func _emit_save_error(reason: String) -> void:
 	save_failed.emit(reason)

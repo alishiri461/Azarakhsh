@@ -37,7 +37,8 @@ func add_objective_progress(objective_id: StringName, amount: int = 1) -> bool:
 		return false
 
 	var current := int(_progress[objective_id])
-	var updated := mini(current + amount, objective.required_amount)
+	var remaining := objective.required_amount - current
+	var updated := objective.required_amount if amount >= remaining else current + amount
 	_progress[objective_id] = updated
 	objective_progress_changed.emit(objective_id, updated, objective.required_amount)
 

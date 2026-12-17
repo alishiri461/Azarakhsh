@@ -16,6 +16,7 @@ Establish the project structure, bootstrap loop, platform input abstraction, cor
 - [x] PF-GH-08 Add HUD, greybox world, headless test runner and engineering documentation.
 - [x] PF-GH-09 Add main menu, locale preference and pause/focus navigation flow.
 - [x] PF-GH-10 Add vehicle transform/speed and occupancy persistence.
+- [x] PF-GH-11 Add a basic hitscan combat loop and damageable training target.
 
 ## Environment and runtime qualification
 

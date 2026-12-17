@@ -6,10 +6,10 @@ extends Resource
 @export var title_key: StringName
 @export_multiline var description: String
 @export var objectives: Array[MissionObjective] = []
-@export var reward_money: int = 0
+@export_range(0, 10000000, 1) var reward_money := 0
 
 func is_valid_definition() -> bool:
-	if mission_id == &"" or objectives.is_empty():
+	if mission_id == &"" or objectives.is_empty() or reward_money < 0:
 		return false
 	var seen_ids: Dictionary = {}
 	for objective: MissionObjective in objectives:

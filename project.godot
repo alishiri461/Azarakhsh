@@ -7,7 +7,7 @@ config_version=5
 
 config/name="Azarakhsh"
 config/description="Azarakhsh - City Without Law"
-run/main_scene="res://scenes/bootstrap/game_root.tscn"
+run/main_scene="res://scenes/menus/main_menu.tscn"
 
 [display]
 

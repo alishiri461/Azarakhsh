@@ -12,6 +12,7 @@ const ACTIONS := {
 	"look_down": {"joy_axis": JOY_AXIS_RIGHT_Y, "joy_sign": 1.0},
 	"jump": {"keys": [KEY_SPACE], "joy_button": JOY_BUTTON_A},
 	"interact": {"keys": [KEY_E], "joy_button": JOY_BUTTON_X},
+	"attack": {"keys": [KEY_F], "joy_button": JOY_BUTTON_RIGHT_SHOULDER, "mouse_button": MOUSE_BUTTON_LEFT},
 	"run": {"keys": [KEY_SHIFT], "joy_button": JOY_BUTTON_LEFT_STICK},
 	"vehicle_accelerate": {"keys": [KEY_W, KEY_UP], "joy_axis": JOY_AXIS_TRIGGER_RIGHT, "joy_sign": 1.0},
 	"vehicle_brake": {"keys": [KEY_S, KEY_DOWN], "joy_axis": JOY_AXIS_TRIGGER_LEFT, "joy_sign": 1.0},
@@ -49,6 +50,11 @@ func _configure_actions() -> void:
 			axis_event.axis_value = float(definition.get("joy_sign", 1.0))
 			if not _has_matching_event(action_name, axis_event):
 				InputMap.action_add_event(action_name, axis_event)
+		if definition.has("mouse_button"):
+			var mouse_event := InputEventMouseButton.new()
+			mouse_event.button_index = int(definition["mouse_button"])
+			if not _has_matching_event(action_name, mouse_event):
+				InputMap.action_add_event(action_name, mouse_event)
 
 func _has_matching_event(action_name: String, candidate: InputEvent) -> bool:
 	for existing: InputEvent in InputMap.action_get_events(action_name):

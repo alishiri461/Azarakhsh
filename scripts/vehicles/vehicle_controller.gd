@@ -1,7 +1,6 @@
 class_name VehicleController
 extends CharacterBody3D
 ## Lightweight arcade vehicle controller for the first gameplay greybox.
-## Replace with a profiled vehicle physics model only when handling requirements are known.
 
 @export_range(5.0, 40.0, 0.5) var max_forward_speed := 22.0
 @export_range(2.0, 20.0, 0.5) var reverse_speed := 7.0
@@ -41,9 +40,11 @@ func _physics_process(delta: float) -> void:
 func _update_driver_input(delta: float) -> void:
 	var accelerate_input := _get_action_strength("vehicle_accelerate")
 	var brake_input := _get_action_strength("vehicle_brake")
-	var left_input := _get_action_strength("vehicle_steer_left")
-	var right_input := _get_action_strength("vehicle_steer_right")
-	var steering_input := right_input - left_input
+	var steering_input := 0.0
+	if _input_router != null and _input_router.has_method("get_vehicle_steer"):
+		steering_input = float(_input_router.call("get_vehicle_steer"))
+	else:
+		steering_input = Input.get_action_strength("vehicle_steer_right") - Input.get_action_strength("vehicle_steer_left")
 
 	if accelerate_input > 0.0:
 		_speed = move_toward(_speed, max_forward_speed * accelerate_input, acceleration * delta)
@@ -63,12 +64,12 @@ func _update_driver_input(delta: float) -> void:
 
 func _get_action_strength(action_name: String) -> float:
 	if _input_router != null and _input_router.has_method("get_action_strength"):
-		return _input_router.get_action_strength(action_name)
+		return float(_input_router.call("get_action_strength", action_name))
 	return Input.get_action_strength(action_name)
 
 func _is_action_just_pressed(action_name: String) -> bool:
 	if _input_router != null and _input_router.has_method("is_action_just_pressed"):
-		return _input_router.is_action_just_pressed(action_name)
+		return bool(_input_router.call("is_action_just_pressed", action_name))
 	return Input.is_action_just_pressed(action_name)
 
 func enter_vehicle(player: CharacterBody3D) -> void:

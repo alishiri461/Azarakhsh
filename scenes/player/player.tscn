@@ -1,7 +1,8 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://scripts/player/player_controller.gd" id="1_player"]
 [ext_resource type="Script" path="res://scripts/core/health_component.gd" id="2_health"]
+[ext_resource type="Script" path="res://scripts/combat/weapon_controller.gd" id="3_weapon"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape_player"]
 radius = 0.38
@@ -33,3 +34,6 @@ rotation = Vector3(-0.18, 0, 0)
 [node name="Camera3D" type="Camera3D" parent="CameraPivot"]
 position = Vector3(0, 0.45, 4.2)
 current = true
+
+[node name="WeaponController" type="Node" parent="."]
+script = ExtResource("3_weapon")

@@ -23,6 +23,9 @@ const STRINGS := {
 
 var current_locale := "fa"
 
+func _ready() -> void:
+	TranslationServer.set_locale(current_locale)
+
 func set_locale(locale_code: String) -> bool:
 	if not SUPPORTED_LOCALES.has(locale_code):
 		return false

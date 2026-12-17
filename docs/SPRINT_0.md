@@ -2,13 +2,20 @@
 
 ## Objective
 
-Establish a reproducible Godot project baseline and validate the development/export environment without prematurely locking device-dependent decisions.
+Establish the project structure, bootstrap loop, input abstraction, local persistence and mission lifecycle. Device-dependent qualification remains a separate acceptance gate.
 
 ## Work Items
 
+- [x] PF-GH-01 Create repository scaffold.
+- [x] PF-GH-02 Add Godot project configuration and bootstrap scene.
+- [x] PF-GH-03 Add core input abstraction and keyboard/gamepad action mapping.
+- [x] PF-GH-04 Add player and vehicle greybox controllers.
+- [x] PF-GH-05 Add versioned local save service.
+- [x] PF-GH-06 Add data-driven mission definitions and lifecycle manager.
+- [x] PF-GH-07 Add starter HUD, test world and engineering documentation.
 - [ ] PF-01 Confirm Windows version and architecture.
 - [ ] PF-02 Confirm Godot 4.7.2 executable and editor launch.
-- [ ] PF-03 Confirm Git version, repository clone and clean working tree.
+- [ ] PF-03 Confirm Git clone and clean working tree.
 - [ ] PF-04 Confirm Java/JDK version.
 - [ ] PF-05 Confirm Android SDK, platform-tools and build-tools.
 - [ ] PF-06 Confirm matching Godot export templates.
@@ -29,4 +36,4 @@ Establish a reproducible Godot project baseline and validate the development/exp
 
 ## Current Status
 
-All environment and device checks remain PENDING. Repository scaffold creation is not runtime verification.
+Repository-side source scaffold has been authored but has not been imported or executed in Godot. Device checks and all runtime acceptance criteria remain PENDING.

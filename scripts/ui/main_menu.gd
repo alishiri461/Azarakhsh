@@ -13,7 +13,7 @@ func _ready() -> void:
 	_load_locale()
 	_build_ui()
 	_refresh_labels()
-	_start_button.grab_focus.call_deferred()
+	_start_button.call_deferred("grab_focus")
 
 func _load_locale() -> void:
 	var settings := ConfigFile.new()
@@ -21,6 +21,7 @@ func _load_locale() -> void:
 		var saved_locale := str(settings.get_value("localization", "locale", "fa"))
 		if saved_locale in ["fa", "en"]:
 			_locale = saved_locale
+	TranslationServer.set_locale(_locale)
 
 func _build_ui() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -86,6 +87,7 @@ func _toggle_locale() -> void:
 	var save_error := settings.save(SETTINGS_PATH)
 	if save_error != OK:
 		push_warning("Could not save language preference: %s" % error_string(save_error))
+	TranslationServer.set_locale(_locale)
 	_refresh_labels()
 	_locale_button.grab_focus()
 

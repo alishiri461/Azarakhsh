@@ -15,7 +15,7 @@ func _initialize() -> void:
 
 func _run_tests() -> void:
 	_test_mission_lifecycle()
-	_test_save_round_trip()
+	_test_save_round_trip_and_recovery()
 	_report_and_exit()
 
 func _test_mission_lifecycle() -> void:
@@ -42,7 +42,7 @@ func _test_mission_lifecycle() -> void:
 
 	manager.queue_free()
 
-func _test_save_round_trip() -> void:
+func _test_save_round_trip_and_recovery() -> void:
 	var service: Node = SAVE_SERVICE_SCRIPT.new()
 	root.add_child(service)
 	var payload := {
@@ -53,12 +53,15 @@ func _test_save_round_trip() -> void:
 	var loaded: Dictionary = service.call("load_game")
 	_expect(loaded == payload, "SaveService round-trips the payload without data loss.")
 
+	var newer_payload := {"player": {"health": 55}, "wallet": {"balance": 1500}}
+	_expect(bool(service.call("save_game", newer_payload)), "SaveService rotates the previous save to backup.")
 	var file := FileAccess.open("user://savegame.json", FileAccess.WRITE)
 	if file != null:
 		file.store_string("{invalid-json")
 		file.close()
-	_expect((service.call("load_game") as Dictionary).is_empty(), "SaveService rejects malformed JSON.")
-	_expect(FileAccess.get_file_as_string("user://savegame.json") == "{invalid-json", "Malformed save remains untouched for diagnosis.")
+
+	var recovered: Dictionary = service.call("load_game")
+	_expect(recovered == payload, "SaveService recovers the previous valid backup after primary corruption.")
 
 	if FileAccess.file_exists("user://savegame.json"):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path("user://savegame.json"))

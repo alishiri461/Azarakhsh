@@ -60,4 +60,5 @@
 | Android Mobile | Not verified |
 | Android TV / Remote / Gamepad | Not verified |
 | Touch UI | Implemented in source, not verified |
+| Vehicle save/restore | Implemented in source, not verified |
 | Final art / animation / city assets | Not implemented |

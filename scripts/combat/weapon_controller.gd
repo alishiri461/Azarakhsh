@@ -9,7 +9,7 @@ signal hit_confirmed(target: Node, damage: float)
 @export_range(0.05, 2.0, 0.05) var fire_interval := 0.25
 @export_flags_3d_physics var collision_mask := 1
 
-@onready var owner_node: Node3D = get_parent()
+@onready var owner_node: Node3D = get_parent() as Node3D
 @onready var camera: Camera3D = $"../CameraPivot/Camera3D"
 
 var _input_router: Node
@@ -41,7 +41,9 @@ func fire() -> bool:
 	var origin := camera.global_position
 	var target_position := origin - camera.global_basis.z * range_meters
 	var query := PhysicsRayQueryParameters3D.create(origin, target_position, collision_mask)
-	query.exclude = [owner_node.get_rid()]
+	var owner_body := owner_node as CollisionObject3D
+	if owner_body != null:
+		query.exclude = [owner_body.get_rid()]
 	query.collide_with_areas = false
 	query.collide_with_bodies = true
 

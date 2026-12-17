@@ -2,6 +2,7 @@ extends Node3D
 ## Composition root. Creates runtime services, restores session state and builds greybox gameplay.
 
 const INPUT_ROUTER := preload("res://scripts/input/input_router.gd")
+const PAUSE_CONTROLLER := preload("res://scripts/ui/pause_controller.gd")
 const SAVE_SERVICE := preload("res://scripts/save/save_service.gd")
 const MISSION_MANAGER := preload("res://scripts/missions/mission_manager.gd")
 const LOCALIZATION_SERVICE := preload("res://scripts/localization/localization_service.gd")
@@ -14,6 +15,7 @@ const HUD_SCENE := preload("res://scenes/ui/game_hud.tscn")
 const TOUCH_CONTROLS_SCENE := preload("res://scenes/ui/touch_controls.tscn")
 
 var input_router: Node
+var pause_controller: Node
 var save_service: Node
 var mission_manager: Node
 var localization_service: Node
@@ -37,6 +39,10 @@ func _register_services() -> void:
 	input_router = INPUT_ROUTER.new()
 	input_router.name = "InputRouter"
 	add_child(input_router)
+
+	pause_controller = PAUSE_CONTROLLER.new()
+	pause_controller.name = "PauseController"
+	add_child(pause_controller)
 
 	save_service = SAVE_SERVICE.new()
 	save_service.name = "SaveService"

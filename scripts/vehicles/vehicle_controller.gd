@@ -12,9 +12,8 @@ extends CharacterBody3D
 @onready var seat_marker: Marker3D = $SeatMarker
 @onready var exit_marker: Marker3D = $ExitMarker
 
-var _driver: PlayerController
+var _driver: CharacterBody3D
 var _speed := 0.0
-var _steering_input := 0.0
 var _entered_physics_frame := -1
 var _input_router: Node
 var _gravity: float = float(ProjectSettings.get_setting("physics/3d/default_gravity", 9.8))
@@ -44,7 +43,7 @@ func _update_driver_input(delta: float) -> void:
 	var brake_input := _get_action_strength("vehicle_brake")
 	var left_input := _get_action_strength("vehicle_steer_left")
 	var right_input := _get_action_strength("vehicle_steer_right")
-	_steering_input = right_input - left_input
+	var steering_input := right_input - left_input
 
 	if accelerate_input > 0.0:
 		_speed = move_toward(_speed, max_forward_speed * accelerate_input, acceleration * delta)
@@ -57,7 +56,7 @@ func _update_driver_input(delta: float) -> void:
 		_speed = move_toward(_speed, 0.0, acceleration * 0.18 * delta)
 
 	if absf(_speed) > 0.2:
-		rotate_y(-_steering_input * steering_rate * delta * signf(_speed))
+		rotate_y(-steering_input * steering_rate * delta * signf(_speed))
 
 	if Engine.get_physics_frames() > _entered_physics_frame and _is_action_just_pressed("interact"):
 		exit_vehicle()
@@ -72,12 +71,12 @@ func _is_action_just_pressed(action_name: String) -> bool:
 		return _input_router.is_action_just_pressed(action_name)
 	return Input.is_action_just_pressed(action_name)
 
-func enter_vehicle(player: PlayerController) -> void:
-	if _driver != null:
+func enter_vehicle(player: CharacterBody3D) -> void:
+	if _driver != null or not player.has_method("_set_vehicle"):
 		return
 	_driver = player
 	_entered_physics_frame = Engine.get_physics_frames()
-	player._set_vehicle(self)
+	player.call("_set_vehicle", self)
 	player.global_position = seat_marker.global_position
 
 func exit_vehicle() -> void:
@@ -87,7 +86,7 @@ func exit_vehicle() -> void:
 	_driver = null
 	_speed *= 0.6
 	exiting_player.global_position = exit_marker.global_position
-	exiting_player._set_vehicle(null)
+	exiting_player.call("_set_vehicle", null)
 
 func get_speed_kph() -> float:
 	return absf(_speed) * 3.6

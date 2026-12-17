@@ -15,6 +15,7 @@ Establish the project structure, bootstrap loop, platform input abstraction, cor
 - [x] PF-GH-07 Add health, wallet and wanted-level state services.
 - [x] PF-GH-08 Add HUD, greybox world, headless test runner and engineering documentation.
 - [x] PF-GH-09 Add main menu, locale preference and pause/focus navigation flow.
+- [x] PF-GH-10 Add vehicle transform/speed and occupancy persistence.
 
 ## Environment and runtime qualification
 

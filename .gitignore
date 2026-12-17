@@ -1,0 +1,44 @@
+# Godot generated/imported data
+.godot/
+.import/
+.export/
+
+# Exported builds
+/build/
+/dist/
+/exports/
+*.apk
+*.aab
+*.ipa
+*.exe
+
+# IDE / editor
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs and temporary files
+*.log
+*.tmp
+*.bak
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+*.keystore
+*.jks
+*.p12
+*.mobileprovision
+
+# Blender / DCC backups
+*.blend1
+*.blend2
+*.autosave
+
+# OS
+$RECYCLE.BIN/

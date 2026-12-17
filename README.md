@@ -1,58 +1,58 @@
 # آذرخش | AZARAKHSH
 
-**آذرخش: شهر بی‌قانون** — یک بازی سه‌بعدی Open-World Action / Crime با تمرکز بر Android Mobile و Android TV.
+**آذرخش: شهر بی‌قانون** — بازی سه‌بعدی Open-World Action / Crime برای Android Mobile و Android TV.
 
-## وضعیت پروژه
+## وضعیت
 
-این مخزن در مرحله‌ی **Sprint 0 — Foundation** است. ایجاد فایل‌های پایه به معنی تأیید اجرای پروژه، سازگاری Renderer یا موفقیت Export نیست؛ این موارد باید روی محیط و دستگاه واقعی Qualification شوند.
+پروژه در مرحله‌ی Foundation / Greybox قرار دارد. کدهای پایه‌ی Player، Vehicle، Input، Save و Mission در مخزن ایجاد شده‌اند؛ اما تا زمان اجرای پروژه در Godot، هیچ‌کدام Runtime-Verified یا Accepted محسوب نمی‌شوند.
 
-## مشخصات هدف
+## فناوری و هدف
 
-- Engine: Godot 4.7.2
-- Language: GDScript
-- Genre: 3D Open-World Action / Crime
-- Camera: Third Person
-- Mode: Single Player, Offline
-- Platforms: Android Mobile, Android TV / Google TV
-- Inputs: Touch, Gamepad؛ ریموت تلویزیون برای منوها و تعاملات ساده
-- Languages: فارسی و English
-- Visual target: Realistic Optimized
-- World: شهر خیالی، فشرده و متراکم
+- Godot 4.7.2 / GDScript
+- Third-person 3D
+- Single Player / Offline
+- Android Mobile و Android TV / Google TV
+- Touch و Gamepad؛ ریموت تلویزیون برای منوها
+- فارسی و English
+- Modular Monolith
 
-## اصول توسعه
+## شروع
 
-1. ابتدا Android Mobile و Android TV را از روز اول در چرخه‌ی آزمون نگه دارید.
-2. هیچ قابلیت یا پلتفرمی بدون آزمون Runtime، تأییدشده محسوب نمی‌شود.
-3. Renderer و Performance Budget باید روی دستگاه‌های مرجع انتخاب و اندازه‌گیری شوند.
-4. فایل‌های حجیم و Binary Assetها فقط پس از بررسی نیاز و سیاست Git LFS وارد مخزن شوند.
-5. Scope یک‌ماهه کنترل می‌شود؛ کیفیت Release و QA قربانی افزودن Feature نخواهد شد.
-
-## شروع کار
-
-1. Godot 4.7.2 را نصب کنید.
-2. پروژه را با فایل `project.godot` باز کنید.
-3. Scene اصلی فعلی `res://scenes/bootstrap/game_root.tscn` است.
-4. وضعیت Export Android و نصب روی دستگاه را طبق [راهنمای Build](docs/BUILD_GUIDE.md) بررسی کنید.
+1. مخزن را Clone کنید.
+2. پروژه را با Godot 4.7.2 باز کنید.
+3. Scene اصلی `res://scenes/bootstrap/game_root.tscn` را اجرا کنید.
+4. کنترل‌های Keyboard و تعامل با خودروی Greybox را بررسی کنید.
+5. نتیجه‌ی Import و Runtime را در [Test Strategy](tests/README.md) ثبت کنید.
 
 ## مستندات
 
-- [Game Design Document](docs/GDD.md)
+- [GDD](docs/GDD.md)
 - [Architecture](docs/ARCHITECTURE.md)
+- [Input Design](docs/INPUT_DESIGN.md)
 - [QA Plan](docs/QA_PLAN.md)
 - [Build Guide](docs/BUILD_GUIDE.md)
-- [Sprint 0 Checklist](docs/SPRINT_0.md)
+- [Sprint 0](docs/SPRINT_0.md)
+- [Security and Local Data](docs/SECURITY_AND_DATA.md)
 
-## وضعیت اعتبارسنجی
+## کنترل‌ها در نسخه‌ی Greybox
 
-| مورد | وضعیت |
+- WASD / Arrow Keys: حرکت
+- Shift: دویدن
+- Space: پرش
+- Mouse: چرخش دوربین
+- E: ورود / خروج خودرو
+- WASD: کنترل خودرو
+- Escape: آزادسازی / گرفتن نشانگر ماوس
+
+## وضعیت Qualification
+
+| حوزه | وضعیت |
 |---|---|
-| Repository scaffold | Created |
-| Godot editor import | Not verified |
-| Runtime launch | Not verified |
+| Repository source scaffold | Created |
+| Godot import / parse | Not verified |
+| Desktop runtime | Not verified |
 | Android export | Not verified |
-| Android Mobile device QA | Not verified |
-| Android TV device QA | Not verified |
-
-## License
-
-فعلاً مجوز انتشار تعریف نشده است. پیش از انتشار عمومی، مجوز پروژه و مجوز تمام Assetهای ثالث باید تعیین شوند.
+| Android Mobile | Not verified |
+| Android TV / Gamepad | Not verified |
+| Touch UI | Not implemented |
+| Final art / animation / city assets | Not implemented |

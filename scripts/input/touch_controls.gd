@@ -18,6 +18,7 @@ func _ready() -> void:
 	resized.connect(_layout_controls)
 	_create_action_button("pause", "MENU", Vector2(-110, -390))
 	_create_action_button("interact", "E", Vector2(-110, -285))
+	_create_action_button("attack", "FIRE", Vector2(-330, -165))
 	_create_action_button("jump", "JUMP", Vector2(-110, -165))
 	_create_action_button("run", "RUN", Vector2(-220, -165))
 	_create_action_button("vehicle_accelerate", "GAS", Vector2(-220, -285))

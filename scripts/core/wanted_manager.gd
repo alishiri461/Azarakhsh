@@ -15,7 +15,7 @@ func raise_wanted(amount: int = 1) -> int:
 	if amount <= 0:
 		return level
 	var previous := level
-	level = mini(level + amount, maximum_level)
+	level = maximum_level if amount >= maximum_level - level else level + amount
 	_time_until_decay = decay_delay_seconds
 	if level != previous:
 		wanted_level_changed.emit(previous, level)

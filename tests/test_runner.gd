@@ -69,7 +69,7 @@ func _test_save_round_trip_and_recovery() -> void:
 	var recovered: Dictionary = service.call("load_game")
 	_expect(recovered == payload, "SaveService recovers the previous valid backup after primary corruption.")
 
-	for save_path: String in ["user://savegame.json", "user://savegame.tmp", "user://savegame.bak"]:
+	for save_path: String in ["user://savegame.json", "user://savegame.tmp", "user://savegame.bak", "user://savegame.corrupt"]:
 		if FileAccess.file_exists(save_path):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(save_path))
 	service.queue_free()

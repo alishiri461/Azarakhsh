@@ -11,10 +11,11 @@ godot --headless --path . --script res://tests/test_runner.gd
 ```
 
 The runner covers:
-- Mission definition validation.
-- Mission start, objective progress and completion lifecycle.
-- Save write/read round-trip.
-- Malformed JSON rejection.
+- Mission definition validation and mission lifecycle.
+- Save write/read round-trip and backup recovery after primary corruption.
+- Health damage, healing and death-state behavior.
+- Wallet credits, debits and insufficient-funds rejection.
+- Wanted-level bounds, restoration and clearing.
 
 ## Manual runtime smoke test
 
@@ -27,6 +28,7 @@ The runner covers:
 - [ ] Vehicle accelerates, brakes, reverses and steers.
 - [ ] Touch controls appear on a touchscreen device.
 - [ ] Touch movement, camera-look, jump, run and vehicle controls work.
+- [ ] HUD reflects health, wallet and wanted-level changes.
 - [ ] No runtime errors during a 10-minute desktop smoke test.
 
 Record Godot version, OS, commit SHA, test steps, expected/actual results and logs.

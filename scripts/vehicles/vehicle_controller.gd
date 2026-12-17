@@ -120,3 +120,28 @@ func exit_vehicle() -> void:
 
 func get_speed_kph() -> float:
 	return absf(_speed) * 3.6
+
+func get_save_state() -> Dictionary:
+	return {
+		"position": [global_position.x, global_position.y, global_position.z],
+		"rotation_y": rotation.y,
+		"speed": _speed,
+	}
+
+func restore_save_state(data: Dictionary) -> bool:
+	var position_data: Variant = data.get("position", [])
+	if not (position_data is Array) or position_data.size() != 3:
+		return false
+	var x := float(position_data[0])
+	var y := float(position_data[1])
+	var z := float(position_data[2])
+	var saved_yaw := float(data.get("rotation_y", 0.0))
+	var saved_speed := float(data.get("speed", 0.0))
+	if not is_finite(x) or not is_finite(y) or not is_finite(z) or not is_finite(saved_yaw) or not is_finite(saved_speed):
+		return false
+	if absf(x) > 100000.0 or absf(y) > 100000.0 or absf(z) > 100000.0:
+		return false
+	global_position = Vector3(x, y, z)
+	rotation.y = wrapf(saved_yaw, -PI, PI)
+	_speed = clampf(saved_speed, -reverse_speed, max_forward_speed)
+	return true

@@ -21,7 +21,7 @@ const ACTIONS := {
 }
 
 var _virtual_actions: Dictionary = {}
-var _virtual_just_pressed: Dictionary = {}
+var _virtual_just_pressed_until: Dictionary = {}
 var _virtual_axes: Dictionary = {}
 var _look_delta := Vector2.ZERO
 
@@ -61,12 +61,18 @@ func set_virtual_action(action_name: String, pressed: bool) -> void:
 		push_warning("Unknown virtual input action: %s" % action_name)
 		return
 	if pressed and not bool(_virtual_actions.get(action_name, false)):
-		_virtual_just_pressed[action_name] = true
+		_virtual_just_pressed_until[action_name] = Engine.get_physics_frames() + 1
 	_virtual_actions[action_name] = pressed
 
 func set_virtual_axis(axis_name: String, value: Vector2) -> void:
 	if axis_name in ["move", "look", "steer"]:
 		_virtual_axes[axis_name] = value.limit_length(1.0)
+
+func clear_virtual_input() -> void:
+	_virtual_actions.clear()
+	_virtual_just_pressed_until.clear()
+	_virtual_axes.clear()
+	_look_delta = Vector2.ZERO
 
 func add_look_delta(delta: Vector2) -> void:
 	_look_delta += delta
@@ -78,16 +84,18 @@ func consume_look_delta() -> Vector2:
 
 func get_move_vector() -> Vector2:
 	var physical := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
-	return (physical + Vector2(_virtual_axes.get("move", Vector2.ZERO))).limit_length(1.0)
+	var virtual_move: Vector2 = _virtual_axes.get("move", Vector2.ZERO)
+	return (physical + virtual_move).limit_length(1.0)
 
 func get_look_vector() -> Vector2:
 	var physical := Input.get_vector("look_left", "look_right", "look_up", "look_down")
-	return (physical + Vector2(_virtual_axes.get("look", Vector2.ZERO))).limit_length(1.0)
+	var virtual_look: Vector2 = _virtual_axes.get("look", Vector2.ZERO)
+	return (physical + virtual_look).limit_length(1.0)
 
 func get_vehicle_steer() -> float:
 	var physical := Input.get_action_strength("vehicle_steer_right") - Input.get_action_strength("vehicle_steer_left")
-	var virtual: Vector2 = _virtual_axes.get("steer", Vector2.ZERO)
-	return clampf(physical + virtual.x, -1.0, 1.0)
+	var virtual_steer: Vector2 = _virtual_axes.get("steer", Vector2.ZERO)
+	return clampf(physical + virtual_steer.x, -1.0, 1.0)
 
 func get_action_strength(action_name: String) -> float:
 	var physical := Input.get_action_strength(action_name) if InputMap.has_action(action_name) else 0.0
@@ -97,7 +105,9 @@ func is_action_pressed(action_name: String) -> bool:
 	return get_action_strength(action_name) > 0.0
 
 func is_action_just_pressed(action_name: String) -> bool:
-	return Input.is_action_just_pressed(action_name) or bool(_virtual_just_pressed.get(action_name, false))
-
-func _process(_delta: float) -> void:
-	_virtual_just_pressed.clear()
+	var current_frame := Engine.get_physics_frames()
+	var pressed_until := int(_virtual_just_pressed_until.get(action_name, -1))
+	var virtual_pressed := pressed_until >= current_frame
+	if virtual_pressed:
+		_virtual_just_pressed_until.erase(action_name)
+	return Input.is_action_just_pressed(action_name) or virtual_pressed

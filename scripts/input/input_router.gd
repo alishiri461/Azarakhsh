@@ -60,8 +60,7 @@ func set_virtual_action(action_name: String, pressed: bool) -> void:
 	if not ACTIONS.has(action_name):
 		push_warning("Unknown virtual input action: %s" % action_name)
 		return
-	var was_pressed := bool(_virtual_actions.get(action_name, false))
-	if pressed and not was_pressed:
+	if pressed and not bool(_virtual_actions.get(action_name, false)):
 		_virtual_just_pressed[action_name] = true
 	_virtual_actions[action_name] = pressed
 
@@ -84,6 +83,11 @@ func get_move_vector() -> Vector2:
 func get_look_vector() -> Vector2:
 	var physical := Input.get_vector("look_left", "look_right", "look_up", "look_down")
 	return (physical + Vector2(_virtual_axes.get("look", Vector2.ZERO))).limit_length(1.0)
+
+func get_vehicle_steer() -> float:
+	var physical := Input.get_action_strength("vehicle_steer_right") - Input.get_action_strength("vehicle_steer_left")
+	var virtual: Vector2 = _virtual_axes.get("steer", Vector2.ZERO)
+	return clampf(physical + virtual.x, -1.0, 1.0)
 
 func get_action_strength(action_name: String) -> float:
 	var physical := Input.get_action_strength(action_name) if InputMap.has_action(action_name) else 0.0

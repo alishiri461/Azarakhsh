@@ -1,0 +1,33 @@
+; Azarakhsh — Godot project configuration
+; Renderer is an initial candidate only; qualify on reference Android devices.
+
+config_version=5
+
+[application]
+
+config/name="Azarakhsh"
+config/description="Azarakhsh - City Without Law"
+run/main_scene="res://scenes/bootstrap/game_root.tscn"
+
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/size/window_width_override=1280
+window/size/window_height_override=720
+window/stretch/mode="canvas_items"
+window/handheld/orientation=1
+
+[rendering]
+
+renderer/rendering_method="mobile"
+renderer/rendering_method.mobile="mobile"
+environment/defaults/default_clear_color=Color(0.055, 0.065, 0.08, 1)
+
+[physics]
+
+3d/default_gravity=9.8
+
+[application/run]
+
+; Main scene is configured above. No autoloads are registered yet.

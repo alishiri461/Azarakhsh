@@ -18,7 +18,7 @@ var _cooldown_remaining := 0.0
 func _ready() -> void:
 	_input_router = get_tree().root.find_child("InputRouter", true, false)
 
-func _process(delta: float) -> void:
+func _physics_process(delta: float) -> void:
 	_cooldown_remaining = maxf(0.0, _cooldown_remaining - delta)
 	if _input_router == null or _cooldown_remaining > 0.0:
 		return

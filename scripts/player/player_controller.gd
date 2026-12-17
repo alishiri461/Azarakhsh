@@ -120,6 +120,9 @@ func _try_enter_nearest_vehicle() -> void:
 	if nearest != null:
 		nearest.call("enter_vehicle", self)
 
+func is_in_vehicle() -> bool:
+	return _is_in_vehicle
+
 func _set_vehicle(vehicle: Node3D) -> void:
 	_is_in_vehicle = vehicle != null
 	visible = not _is_in_vehicle

@@ -22,7 +22,9 @@ var localization_service: Node
 var wallet_service: Node
 var wanted_manager: Node
 var player_instance: Node3D
+var vehicle_instance: Node3D
 var game_mode: int = GameState.Mode.BOOT
+var _mode_before_pause: int = GameState.Mode.PLAYING
 
 func _ready() -> void:
 	_register_services()
@@ -77,10 +79,10 @@ func _build_initial_world() -> void:
 	player_instance.connect("died", _on_player_died)
 	add_child(player_instance)
 
-	var vehicle := VEHICLE_SCENE.instantiate()
-	vehicle.name = "TestVehicle"
-	vehicle.position = Vector3(5.0, 0.5, 0.0)
-	add_child(vehicle)
+	vehicle_instance = VEHICLE_SCENE.instantiate()
+	vehicle_instance.name = "TestVehicle"
+	vehicle_instance.position = Vector3(5.0, 0.5, 0.0)
+	add_child(vehicle_instance)
 
 	var hud := HUD_SCENE.instantiate()
 	hud.name = "HUD"
@@ -103,6 +105,10 @@ func _restore_game_state() -> void:
 	if wanted_data is Dictionary and wanted_data.has("level"):
 		wanted_manager.call("restore_level", int(wanted_data["level"]))
 
+	var vehicle_data: Variant = data.get("vehicle", {})
+	if vehicle_data is Dictionary:
+		vehicle_instance.call("restore_save_state", vehicle_data)
+
 	var player_data: Variant = data.get("player", {})
 	if player_data is Dictionary:
 		var position_data: Variant = player_data.get("position", [])
@@ -112,30 +118,44 @@ func _restore_game_state() -> void:
 			var z := float(position_data[2])
 			if is_finite(x) and is_finite(y) and is_finite(z) and absf(x) <= 100000.0 and absf(y) <= 100000.0 and absf(z) <= 100000.0:
 				player_instance.global_position = Vector3(x, y, z)
+
 		var health_node := player_instance.get_node_or_null("HealthComponent")
 		if health_node != null and player_data.has("health"):
 			health_node.call("set_health", float(player_data["health"]))
+			if bool(player_data.get("in_vehicle", false)) and not bool(health_node.call("is_dead")):
+				vehicle_instance.call("enter_vehicle", player_instance)
 
 func _save_game_state() -> void:
-	if save_service == null or player_instance == null:
+	if save_service == null or player_instance == null or vehicle_instance == null:
 		return
+	if wallet_service == null or wanted_manager == null:
+		return
+
 	var health_node := player_instance.get_node_or_null("HealthComponent")
 	var health_value := float(health_node.get("current_health")) if health_node != null else 100.0
 	var position := player_instance.global_position
+	var vehicle_state: Dictionary = vehicle_instance.call("get_save_state")
+	var in_vehicle := bool(player_instance.call("is_in_vehicle"))
 	var payload := {
 		"player": {
 			"position": [position.x, position.y, position.z],
 			"health": health_value,
+			"in_vehicle": in_vehicle,
 		},
+		"vehicle": vehicle_state,
 		"wallet": {"balance": int(wallet_service.get("balance"))},
 		"wanted": {"level": int(wanted_manager.get("level"))},
 	}
 	save_service.call("save_game", payload)
 
 func _on_pause_state_changed(is_paused: bool) -> void:
-	game_mode = GameState.Mode.PAUSED if is_paused else GameState.Mode.PLAYING
 	if is_paused:
+		if game_mode != GameState.Mode.PAUSED:
+			_mode_before_pause = game_mode
+		game_mode = GameState.Mode.PAUSED
 		_save_game_state()
+	elif game_mode == GameState.Mode.PAUSED:
+		game_mode = _mode_before_pause
 
 func _on_mission_completed(_mission_id: StringName, reward_money: int) -> void:
 	if reward_money > 0:

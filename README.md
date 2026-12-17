@@ -12,7 +12,7 @@
 - Third-person 3D
 - Single Player / Offline
 - Android Mobile و Android TV / Google TV
-- Touch و Gamepad؛ ریموت تلویزیون برای منوها
+- Touch برای موبایل، Gamepad برای TV؛ ریموت تلویزیون برای منوها
 - فارسی و English
 - Modular Monolith
 
@@ -22,7 +22,18 @@
 2. پروژه را با Godot 4.7.2 باز کنید.
 3. Scene اصلی `res://scenes/bootstrap/game_root.tscn` را اجرا کنید.
 4. کنترل‌های Keyboard و تعامل با خودروی Greybox را بررسی کنید.
-5. نتیجه‌ی Import و Runtime را در [Test Strategy](tests/README.md) ثبت کنید.
+5. آزمون‌های پایه را طبق [Test Strategy](tests/README.md) اجرا کنید.
+
+## کنترل‌های Greybox
+
+- WASD / Arrow Keys یا Left Stick: حرکت
+- Shift یا Left Stick Button: دویدن
+- Space یا Gamepad A: پرش
+- Mouse یا Right Stick: دوربین
+- E یا Gamepad X: ورود / خروج خودرو
+- W/S یا Triggerها: گاز / ترمز
+- A/D یا Left Stick: فرمان
+- Escape یا Start: آزادسازی / گرفتن نشانگر ماوس
 
 ## مستندات
 
@@ -34,25 +45,17 @@
 - [Sprint 0](docs/SPRINT_0.md)
 - [Security and Local Data](docs/SECURITY_AND_DATA.md)
 
-## کنترل‌ها در نسخه‌ی Greybox
-
-- WASD / Arrow Keys: حرکت
-- Shift: دویدن
-- Space: پرش
-- Mouse: چرخش دوربین
-- E: ورود / خروج خودرو
-- WASD: کنترل خودرو
-- Escape: آزادسازی / گرفتن نشانگر ماوس
-
 ## وضعیت Qualification
 
 | حوزه | وضعیت |
 |---|---|
 | Repository source scaffold | Created |
+| Foundation source code | Authored |
+| Headless tests | Authored, not executed |
 | Godot import / parse | Not verified |
 | Desktop runtime | Not verified |
 | Android export | Not verified |
 | Android Mobile | Not verified |
 | Android TV / Gamepad | Not verified |
-| Touch UI | Not implemented |
+| Touch UI | Implemented in source, not verified |
 | Final art / animation / city assets | Not implemented |

@@ -25,13 +25,13 @@ func _test_mission_lifecycle() -> void:
 	var invalid_mission: Resource = MISSION_DEFINITION_SCRIPT.new()
 	_expect(not bool(manager.call("start_mission", invalid_mission)), "MissionManager rejects an empty mission definition.")
 
-	var objective: Resource = MISSION_OBJECTIVE_SCRIPT.new()
-	objective.set("objective_id", &"reach_destination")
-	objective.set("required_amount", 2)
+	var objective: MissionObjective = MISSION_OBJECTIVE_SCRIPT.new()
+	objective.objective_id = &"reach_destination"
+	objective.required_amount = 2
 
-	var mission: Resource = MISSION_DEFINITION_SCRIPT.new()
-	mission.set("mission_id", &"test_mission")
-	mission.set("objectives", [objective])
+	var mission: MissionDefinition = MISSION_DEFINITION_SCRIPT.new()
+	mission.mission_id = &"test_mission"
+	mission.objectives.append(objective)
 
 	_expect(bool(manager.call("start_mission", mission)), "MissionManager starts a valid mission.")
 	_expect(bool(manager.call("add_objective_progress", &"reach_destination")), "Mission objective accepts progress.")
@@ -63,12 +63,9 @@ func _test_save_round_trip_and_recovery() -> void:
 	var recovered: Dictionary = service.call("load_game")
 	_expect(recovered == payload, "SaveService recovers the previous valid backup after primary corruption.")
 
-	if FileAccess.file_exists("user://savegame.json"):
-		DirAccess.remove_absolute(ProjectSettings.globalize_path("user://savegame.json"))
-	if FileAccess.file_exists("user://savegame.tmp"):
-		DirAccess.remove_absolute(ProjectSettings.globalize_path("user://savegame.tmp"))
-	if FileAccess.file_exists("user://savegame.bak"):
-		DirAccess.remove_absolute(ProjectSettings.globalize_path("user://savegame.bak"))
+	for save_path: String in ["user://savegame.json", "user://savegame.tmp", "user://savegame.bak"]:
+		if FileAccess.file_exists(save_path):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(save_path))
 	service.queue_free()
 
 func _expect(condition: bool, message: String) -> void:

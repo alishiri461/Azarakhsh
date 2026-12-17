@@ -66,14 +66,14 @@ func _physics_process(delta: float) -> void:
 func _update_camera_from_controller(delta: float) -> void:
 	if _input_router == null:
 		return
-	var look_vector: Vector2 = _input_router.get_look_vector()
+	var look_vector: Vector2 = _input_router.call("get_look_vector")
 	camera_pivot.rotate_y(-look_vector.x * stick_look_speed * delta)
 	camera_pivot.rotation.x = clampf(
 		camera_pivot.rotation.x - look_vector.y * stick_look_speed * delta,
 		deg_to_rad(-55.0),
 		deg_to_rad(35.0)
 	)
-	_apply_camera_delta(_input_router.consume_look_delta())
+	_apply_camera_delta(_input_router.call("consume_look_delta"))
 
 func _apply_camera_delta(delta: Vector2) -> void:
 	camera_pivot.rotate_y(-delta.x * mouse_sensitivity)
@@ -84,18 +84,18 @@ func _apply_camera_delta(delta: Vector2) -> void:
 	)
 
 func _get_move_input() -> Vector2:
-	if _input_router != null and _input_router.has_method("get_move_vector"):
-		return _input_router.get_move_vector()
+	if _input_router != null:
+		return _input_router.call("get_move_vector")
 	return Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 
 func _is_action_pressed(action_name: String) -> bool:
-	if _input_router != null and _input_router.has_method("is_action_pressed"):
-		return _input_router.is_action_pressed(action_name)
+	if _input_router != null:
+		return bool(_input_router.call("is_action_pressed", action_name))
 	return Input.is_action_pressed(action_name)
 
 func _is_action_just_pressed(action_name: String) -> bool:
-	if _input_router != null and _input_router.has_method("is_action_just_pressed"):
-		return _input_router.is_action_just_pressed(action_name)
+	if _input_router != null:
+		return bool(_input_router.call("is_action_just_pressed", action_name))
 	return Input.is_action_just_pressed(action_name)
 
 func _try_enter_nearest_vehicle() -> void:
@@ -104,7 +104,10 @@ func _try_enter_nearest_vehicle() -> void:
 	for candidate: Node in get_tree().get_nodes_in_group("vehicles"):
 		if not candidate.has_method("enter_vehicle"):
 			continue
-		var distance := global_position.distance_to(candidate.global_position)
+		var candidate_3d := candidate as Node3D
+		if candidate_3d == null:
+			continue
+		var distance := global_position.distance_to(candidate_3d.global_position)
 		if distance < nearest_distance:
 			nearest_distance = distance
 			nearest = candidate

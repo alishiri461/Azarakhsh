@@ -1,0 +1,44 @@
+extends Node
+## Small local wanted-level state machine. Police pursuit AI is a separate system.
+
+signal wanted_level_changed(previous_level: int, current_level: int)
+signal wanted_cleared
+
+@export_range(1, 3, 1) var maximum_level := 3
+@export_range(5.0, 600.0, 1.0) var decay_delay_seconds := 30.0
+@export_range(5.0, 300.0, 1.0) var decay_interval_seconds := 20.0
+
+var level := 0
+var _time_until_decay := 0.0
+
+func raise_wanted(amount: int = 1) -> int:
+	if amount <= 0:
+		return level
+	var previous := level
+	level = mini(level + amount, maximum_level)
+	_time_until_decay = decay_delay_seconds
+	if level != previous:
+		wanted_level_changed.emit(previous, level)
+	return level
+
+func clear_wanted() -> void:
+	if level == 0:
+		return
+	var previous := level
+	level = 0
+	_time_until_decay = 0.0
+	wanted_level_changed.emit(previous, level)
+	wanted_cleared.emit()
+
+func _process(delta: float) -> void:
+	if level <= 0:
+		return
+	_time_until_decay -= delta
+	if _time_until_decay > 0.0:
+		return
+	var previous := level
+	level = maxi(0, level - 1)
+	_time_until_decay = decay_interval_seconds
+	wanted_level_changed.emit(previous, level)
+	if level == 0:
+		wanted_cleared.emit()

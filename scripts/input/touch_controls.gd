@@ -16,6 +16,7 @@ func _ready() -> void:
 		return
 	_router = get_tree().root.find_child("InputRouter", true, false)
 	resized.connect(_layout_controls)
+	_create_action_button("pause", "MENU", Vector2(-110, -390))
 	_create_action_button("interact", "E", Vector2(-110, -285))
 	_create_action_button("jump", "JUMP", Vector2(-110, -165))
 	_create_action_button("run", "RUN", Vector2(-220, -165))

@@ -42,9 +42,9 @@ func _build_ui() -> void:
 	var restart_button := _make_button(layout, "شروع مجدد" if is_persian else "Restart")
 	var menu_button := _make_button(layout, "منوی اصلی" if is_persian else "Main Menu")
 
-	_resume_button.pressed.connect(func() -> void: resume_requested.emit())
-	restart_button.pressed.connect(func() -> void: restart_requested.emit())
-	menu_button.pressed.connect(func() -> void: main_menu_requested.emit())
+	_resume_button.pressed.connect(_on_resume_pressed)
+	restart_button.pressed.connect(_on_restart_pressed)
+	menu_button.pressed.connect(_on_main_menu_pressed)
 
 func _make_button(parent: VBoxContainer, caption: String) -> Button:
 	var button := Button.new()
@@ -53,6 +53,15 @@ func _make_button(parent: VBoxContainer, caption: String) -> Button:
 	button.focus_mode = Control.FOCUS_ALL
 	parent.add_child(button)
 	return button
+
+func _on_resume_pressed() -> void:
+	resume_requested.emit()
+
+func _on_restart_pressed() -> void:
+	restart_requested.emit()
+
+func _on_main_menu_pressed() -> void:
+	main_menu_requested.emit()
 
 func set_menu_visible(value: bool) -> void:
 	visible = value

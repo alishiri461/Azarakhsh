@@ -9,6 +9,8 @@ const MISSION_OBJECTIVE_SCRIPT := preload("res://scripts/missions/mission_object
 const HEALTH_COMPONENT_SCRIPT := preload("res://scripts/core/health_component.gd")
 const WALLET_SERVICE_SCRIPT := preload("res://scripts/core/wallet_service.gd")
 const WANTED_MANAGER_SCRIPT := preload("res://scripts/core/wanted_manager.gd")
+const INPUT_ROUTER_SCRIPT := preload("res://scripts/input/input_router.gd")
+const VEHICLE_SCENE := preload("res://scenes/vehicles/vehicle.tscn")
 
 var _failures: Array[String] = []
 var _passed_count := 0
@@ -22,6 +24,8 @@ func _run_tests() -> void:
 	_test_health_component()
 	_test_wallet_service()
 	_test_wanted_manager()
+	_test_input_router()
+	_test_vehicle_save_state()
 	_report_and_exit()
 
 func _test_mission_lifecycle() -> void:
@@ -106,6 +110,32 @@ func _test_wanted_manager() -> void:
 	wanted.call("clear_wanted")
 	_expect(int(wanted.get("level")) == 0, "WantedManager clears the wanted level.")
 	wanted.queue_free()
+
+func _test_input_router() -> void:
+	var router: Node = INPUT_ROUTER_SCRIPT.new()
+	root.add_child(router)
+	router.call("set_virtual_action", "jump", true)
+	_expect(bool(router.call("is_action_just_pressed", "jump")), "InputRouter reports a virtual action edge once.")
+	_expect(not bool(router.call("is_action_just_pressed", "jump")), "InputRouter consumes a virtual action edge.")
+	router.call("set_virtual_axis", "move", Vector2(1.0, -1.0))
+	var move_vector: Vector2 = router.call("get_move_vector")
+	_expect(move_vector.length() <= 1.001, "InputRouter clamps combined virtual movement axes.")
+	router.call("clear_virtual_input")
+	router.queue_free()
+
+func _test_vehicle_save_state() -> void:
+	var vehicle: Node3D = VEHICLE_SCENE.instantiate()
+	root.add_child(vehicle)
+	vehicle.global_position = Vector3(12.0, 0.5, -8.0)
+	vehicle.rotation.y = 0.75
+	var state: Dictionary = vehicle.call("get_save_state")
+	vehicle.global_position = Vector3.ZERO
+	vehicle.rotation.y = 0.0
+	_expect(bool(vehicle.call("restore_save_state", state)), "VehicleController accepts a valid saved transform.")
+	_expect(vehicle.global_position.is_equal_approx(Vector3(12.0, 0.5, -8.0)), "VehicleController restores its world position.")
+	_expect(is_equal_approx(vehicle.rotation.y, 0.75), "VehicleController restores its yaw.")
+	_expect(not bool(vehicle.call("restore_save_state", {"position": [1.0, 2.0]})), "VehicleController rejects malformed saved transforms.")
+	vehicle.queue_free()
 
 func _expect(condition: bool, message: String) -> void:
 	if condition:

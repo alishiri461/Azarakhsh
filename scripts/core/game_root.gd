@@ -11,6 +11,7 @@ const WANTED_MANAGER := preload("res://scripts/core/wanted_manager.gd")
 const WORLD_SCENE := preload("res://scenes/world/test_world.tscn")
 const PLAYER_SCENE := preload("res://scenes/player/player.tscn")
 const VEHICLE_SCENE := preload("res://scenes/vehicles/vehicle.tscn")
+const TRAINING_DUMMY_SCENE := preload("res://scenes/ai/training_dummy.tscn")
 const HUD_SCENE := preload("res://scenes/ui/game_hud.tscn")
 const TOUCH_CONTROLS_SCENE := preload("res://scenes/ui/touch_controls.tscn")
 

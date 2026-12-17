@@ -1,0 +1,27 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/vehicles/vehicle_controller.gd" id="1_vehicle"]
+
+[sub_resource type="BoxShape3D" id="BoxShape_vehicle"]
+size = Vector3(2.0, 1.0, 4.0)
+
+[sub_resource type="BoxMesh" id="BoxMesh_vehicle"]
+size = Vector3(2.0, 1.0, 4.0)
+
+[node name="Vehicle" type="CharacterBody3D"]
+script = ExtResource("1_vehicle")
+floor_snap_length = 0.2
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.5, 0)
+shape = SubResource("BoxShape_vehicle")
+
+[node name="BodyMesh" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.5, 0)
+mesh = SubResource("BoxMesh_vehicle")
+
+[node name="SeatMarker" type="Marker3D" parent="."]
+position = Vector3(0, 1.0, 0)
+
+[node name="ExitMarker" type="Marker3D" parent="."]
+position = Vector3(1.8, 0.2, 0)

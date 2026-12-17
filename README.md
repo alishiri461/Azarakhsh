@@ -31,6 +31,7 @@
 - Space یا Gamepad A: پرش
 - Mouse یا Right Stick: دوربین
 - E یا Gamepad X: ورود / خروج خودرو
+- F / Mouse Left / Gamepad RB: شلیک آزمایشی به هدف
 - W/S یا Triggerها: گاز / ترمز
 - A/D یا Left Stick: فرمان
 - Escape یا Gamepad Start یا دکمه MENU موبایل: Pause
@@ -60,5 +61,6 @@
 | Android Mobile | Not verified |
 | Android TV / Remote / Gamepad | Not verified |
 | Touch UI | Implemented in source, not verified |
+| Hitscan combat greybox | Implemented in source, not verified |
 | Vehicle save/restore | Implemented in source, not verified |
 | Final art / animation / city assets | Not implemented |

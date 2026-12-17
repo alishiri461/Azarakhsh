@@ -8,6 +8,7 @@ const MISSION_DEFINITION_SCRIPT := preload("res://scripts/missions/mission_defin
 const MISSION_OBJECTIVE_SCRIPT := preload("res://scripts/missions/mission_objective.gd")
 const HEALTH_COMPONENT_SCRIPT := preload("res://scripts/core/health_component.gd")
 const WALLET_SERVICE_SCRIPT := preload("res://scripts/core/wallet_service.gd")
+const WANTED_MANAGER_SCRIPT := preload("res://scripts/core/wanted_manager.gd")
 
 var _failures: Array[String] = []
 var _passed_count := 0
@@ -20,6 +21,7 @@ func _run_tests() -> void:
 	_test_save_round_trip_and_recovery()
 	_test_health_component()
 	_test_wallet_service()
+	_test_wanted_manager()
 	_report_and_exit()
 
 func _test_mission_lifecycle() -> void:
@@ -94,6 +96,16 @@ func _test_wallet_service() -> void:
 	_expect(not bool(wallet.call("spend_money", 100)), "WalletService rejects spending beyond the balance.")
 	_expect(not bool(wallet.call("add_money", -5)), "WalletService rejects negative credits.")
 	wallet.queue_free()
+
+func _test_wanted_manager() -> void:
+	var wanted: Node = WANTED_MANAGER_SCRIPT.new()
+	root.add_child(wanted)
+	_expect(int(wanted.call("raise_wanted", 2)) == 2, "WantedManager raises the wanted level.")
+	_expect(not bool(wanted.call("restore_level", 4)), "WantedManager rejects levels outside its configured range.")
+	_expect(bool(wanted.call("restore_level", 1)), "WantedManager restores a valid saved level.")
+	wanted.call("clear_wanted")
+	_expect(int(wanted.get("level")) == 0, "WantedManager clears the wanted level.")
+	wanted.queue_free()
 
 func _expect(condition: bool, message: String) -> void:
 	if condition:

@@ -4,6 +4,8 @@ extends Node
 const PAUSE_MENU_SCENE := preload("res://scenes/ui/pause_menu.tscn")
 const MAIN_MENU_PATH := "res://scenes/menus/main_menu.tscn"
 
+signal pause_state_changed(is_paused: bool)
+
 var _menu: Node
 var _input_router: Node
 var _is_paused := false
@@ -37,6 +39,7 @@ func _pause() -> void:
 	get_tree().paused = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	_menu.call("set_menu_visible", true)
+	pause_state_changed.emit(true)
 
 func _resume() -> void:
 	if not _is_paused:
@@ -45,13 +48,16 @@ func _resume() -> void:
 	get_tree().paused = false
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	_menu.call("set_menu_visible", false)
+	pause_state_changed.emit(false)
 
 func _restart() -> void:
 	get_tree().paused = false
 	_is_paused = false
+	pause_state_changed.emit(false)
 	get_tree().reload_current_scene()
 
 func _return_to_main_menu() -> void:
 	get_tree().paused = false
 	_is_paused = false
+	pause_state_changed.emit(false)
 	get_tree().change_scene_to_file(MAIN_MENU_PATH)

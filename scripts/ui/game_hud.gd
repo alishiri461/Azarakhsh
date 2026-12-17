@@ -79,10 +79,10 @@ func _on_locale_changed(_locale_code: String) -> void:
 	_refresh_text()
 
 func _on_balance_changed(new_balance: int, _delta: int) -> void:
-	_wallet_label.text = "Cash: $%d" % new_balance
+	_wallet_label.text = _get_text("hud.cash") % new_balance
 
 func _on_wanted_level_changed(_previous: int, current: int) -> void:
-	_wanted_label.text = "Wanted: %d / 3" % current
+	_wanted_label.text = _get_text("hud.wanted") % [current, 3]
 
 func _on_health_changed(current: float, maximum: float) -> void:
-	_health_label.text = "Health: %d / %d" % [roundi(current), roundi(maximum)]
+	_health_label.text = _get_text("hud.health") % [roundi(current), roundi(maximum)]

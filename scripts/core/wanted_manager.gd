@@ -21,6 +21,18 @@ func raise_wanted(amount: int = 1) -> int:
 		wanted_level_changed.emit(previous, level)
 	return level
 
+func restore_level(value: int) -> bool:
+	if value < 0 or value > maximum_level:
+		return false
+	var previous := level
+	level = value
+	_time_until_decay = decay_delay_seconds if level > 0 else 0.0
+	if level != previous:
+		wanted_level_changed.emit(previous, level)
+		if level == 0:
+			wanted_cleared.emit()
+	return true
+
 func clear_wanted() -> void:
 	if level == 0:
 		return

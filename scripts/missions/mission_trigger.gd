@@ -14,7 +14,7 @@ func _ready() -> void:
 	_mission_manager = get_tree().root.find_child("MissionManager", true, false)
 
 func _on_body_entered(body: Node3D) -> void:
-	if _activated or not body is PlayerController or objective_id == &"":
+	if _activated or not (body is PlayerController) or objective_id == &"":
 		return
 	if _mission_manager == null:
 		push_warning("MissionTrigger could not find MissionManager.")

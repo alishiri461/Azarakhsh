@@ -26,10 +26,7 @@ func _ready() -> void:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and _router != null:
-		for action_name: String in _buttons:
-			_router.call("set_virtual_action", action_name, false)
-		_router.call("set_virtual_axis", "move", Vector2.ZERO)
-		_router.call("set_virtual_axis", "steer", Vector2.ZERO)
+		_router.call("clear_virtual_input")
 		_move_touch_index = -1
 		_look_touch_index = -1
 		_move_vector = Vector2.ZERO

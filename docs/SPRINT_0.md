@@ -2,18 +2,19 @@
 
 ## Objective
 
-Establish the project structure, bootstrap loop, input abstraction, core gameplay state services, local persistence and mission lifecycle. Device-dependent qualification remains a separate acceptance gate.
+Establish the project structure, bootstrap loop, platform input abstraction, core gameplay state services, local persistence, mission lifecycle and focus-driven menu flow. Device-dependent qualification remains a separate acceptance gate.
 
 ## Repository-side implementation
 
 - [x] PF-GH-01 Create repository scaffold.
-- [x] PF-GH-02 Add Godot project configuration and bootstrap scene.
-- [x] PF-GH-03 Add keyboard/gamepad semantic input mapping and mobile touch adapter.
-- [x] PF-GH-04 Add player and vehicle greybox controllers.
+- [x] PF-GH-02 Add Godot project configuration and bootstrap scenes.
+- [x] PF-GH-03 Add keyboard/gamepad semantic mapping and mobile touch adapter.
+- [x] PF-GH-04 Add player and vehicle greybox controllers with camera handoff.
 - [x] PF-GH-05 Add bounded, versioned local save service with backup recovery.
 - [x] PF-GH-06 Add data-driven mission definitions, manager and world trigger.
 - [x] PF-GH-07 Add health, wallet and wanted-level state services.
 - [x] PF-GH-08 Add HUD, greybox world, headless test runner and engineering documentation.
+- [x] PF-GH-09 Add main menu, locale preference and pause/focus navigation flow.
 
 ## Environment and runtime qualification
 
@@ -25,7 +26,7 @@ Establish the project structure, bootstrap loop, input abstraction, core gamepla
 - [ ] PF-06 Confirm matching Godot export templates.
 - [ ] PF-07 Record reference phone model, Android version, RAM and GPU.
 - [ ] PF-08 Record Android TV / Google TV model, Android version, RAM and GPU.
-- [ ] PF-09 Import project and run bootstrap scene in editor.
+- [ ] PF-09 Import project and run main menu and gameplay bootstrap in editor.
 - [ ] PF-10 Run headless foundation tests.
 - [ ] PF-11 Export debug APK and install on both reference device classes.
 - [ ] PF-12 Validate Touch and Gamepad/TV navigation baselines.

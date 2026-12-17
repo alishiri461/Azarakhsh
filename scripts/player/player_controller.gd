@@ -30,7 +30,7 @@ func heal(amount: float) -> bool:
 	return health_component.heal(amount)
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+	if not _is_in_vehicle and event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		_apply_camera_delta(event.relative)
 
 func _physics_process(delta: float) -> void:

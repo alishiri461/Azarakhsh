@@ -22,7 +22,7 @@ var localization_service: Node
 var wallet_service: Node
 var wanted_manager: Node
 var player_instance: Node3D
-var game_mode: GameState.Mode = GameState.Mode.BOOT
+var game_mode: int = GameState.Mode.BOOT
 
 func _ready() -> void:
 	_register_services()
@@ -94,19 +94,6 @@ func _restore_game_state() -> void:
 	if data.is_empty():
 		return
 
-	var player_data: Variant = data.get("player", {})
-	if player_data is Dictionary:
-		var position_data: Variant = player_data.get("position", [])
-		if position_data is Array and position_data.size() == 3:
-			player_instance.global_position = Vector3(
-				float(position_data[0]),
-				float(position_data[1]),
-				float(position_data[2])
-			)
-		var health_node := player_instance.get_node_or_null("HealthComponent")
-		if health_node != null and player_data.has("health"):
-			health_node.call("set_health", float(player_data["health"]))
-
 	var wallet_data: Variant = data.get("wallet", {})
 	if wallet_data is Dictionary and wallet_data.has("balance"):
 		wallet_service.call("set_balance", int(wallet_data["balance"]))
@@ -114,6 +101,19 @@ func _restore_game_state() -> void:
 	var wanted_data: Variant = data.get("wanted", {})
 	if wanted_data is Dictionary and wanted_data.has("level"):
 		wanted_manager.call("restore_level", int(wanted_data["level"]))
+
+	var player_data: Variant = data.get("player", {})
+	if player_data is Dictionary:
+		var position_data: Variant = player_data.get("position", [])
+		if position_data is Array and position_data.size() == 3:
+			var x := float(position_data[0])
+			var y := float(position_data[1])
+			var z := float(position_data[2])
+			if is_finite(x) and is_finite(y) and is_finite(z) and absf(x) <= 100000.0 and absf(y) <= 100000.0 and absf(z) <= 100000.0:
+				player_instance.global_position = Vector3(x, y, z)
+		var health_node := player_instance.get_node_or_null("HealthComponent")
+		if health_node != null and player_data.has("health"):
+			health_node.call("set_health", float(player_data["health"]))
 
 func _save_game_state() -> void:
 	if save_service == null or player_instance == null:
@@ -140,6 +140,6 @@ func _on_player_died(_source: Node) -> void:
 	_save_game_state()
 	print("Player defeated. Game-over flow is not implemented yet.")
 
-func _set_game_mode(next_mode: GameState.Mode) -> void:
+func _set_game_mode(next_mode: int) -> void:
 	game_mode = next_mode
 	get_tree().paused = next_mode == GameState.Mode.PAUSED

@@ -25,8 +25,8 @@ var game_mode: GameState.Mode = GameState.Mode.BOOT
 func _ready() -> void:
 	_register_services()
 	_build_initial_world()
-	_restore_game_state()
 	_set_game_mode(GameState.Mode.PLAYING)
+	_restore_game_state()
 	print("Azarakhsh foundation loaded. Runtime qualification is pending.")
 
 func _notification(what: int) -> void:

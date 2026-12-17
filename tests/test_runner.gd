@@ -124,7 +124,7 @@ func _test_input_router() -> void:
 	router.queue_free()
 
 func _test_vehicle_save_state() -> void:
-	var vehicle: Node3D = VEHICLE_SCENE.instantiate()
+	var vehicle := VEHICLE_SCENE.instantiate() as Node3D
 	root.add_child(vehicle)
 	vehicle.global_position = Vector3(12.0, 0.5, -8.0)
 	vehicle.rotation.y = 0.75

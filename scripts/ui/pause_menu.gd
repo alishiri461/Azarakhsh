@@ -1,5 +1,5 @@
 extends Control
-## Pause overlay. Focus order follows the VBoxContainer order for TV remotes/gamepads.
+## Pause overlay. Focus order follows VBoxContainer order for TV remotes/gamepads.
 
 signal resume_requested
 signal restart_requested
@@ -31,15 +31,16 @@ func _build_ui() -> void:
 	layout.add_theme_constant_override("separation", 16)
 	panel.add_child(layout)
 
+	var is_persian := TranslationServer.get_locale().begins_with("fa")
 	var title := Label.new()
-	title.text = "PAUSED"
+	title.text = "بازی متوقف شد" if is_persian else "PAUSED"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.add_theme_font_size_override("font_size", 28)
 	layout.add_child(title)
 
-	_resume_button = _make_button(layout, "Resume")
-	var restart_button := _make_button(layout, "Restart")
-	var menu_button := _make_button(layout, "Main Menu")
+	_resume_button = _make_button(layout, "ادامه" if is_persian else "Resume")
+	var restart_button := _make_button(layout, "شروع مجدد" if is_persian else "Restart")
+	var menu_button := _make_button(layout, "منوی اصلی" if is_persian else "Main Menu")
 
 	_resume_button.pressed.connect(func() -> void: resume_requested.emit())
 	restart_button.pressed.connect(func() -> void: restart_requested.emit())
@@ -56,7 +57,7 @@ func _make_button(parent: VBoxContainer, caption: String) -> Button:
 func set_menu_visible(value: bool) -> void:
 	visible = value
 	if value and _resume_button != null:
-		_resume_button.grab_focus.call_deferred()
+		_resume_button.call_deferred("grab_focus")
 
 func focus_default() -> void:
 	if _resume_button != null:

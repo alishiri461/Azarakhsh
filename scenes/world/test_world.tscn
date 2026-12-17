@@ -9,7 +9,7 @@ size = Vector3(100, 1, 100)
 [sub_resource type="Environment" id="WorldEnvironment"]
 background_mode = 1
 background_color = Color(0.32, 0.48, 0.62, 1)
-ambient_light_source = 3
+ambient_light_source = 2
 ambient_light_color = Color(0.7, 0.75, 0.82, 1)
 ambient_light_energy = 0.8
 

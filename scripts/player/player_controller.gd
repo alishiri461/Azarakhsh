@@ -32,12 +32,6 @@ func heal(amount: float) -> bool:
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		_apply_camera_delta(event.relative)
-	if event is InputEventKey and event.is_action_pressed("pause"):
-		Input.mouse_mode = (
-			Input.MOUSE_MODE_VISIBLE
-			if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
-			else Input.MOUSE_MODE_CAPTURED
-		)
 
 func _physics_process(delta: float) -> void:
 	if _is_in_vehicle or health_component.is_dead():

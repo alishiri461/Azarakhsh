@@ -10,16 +10,23 @@ extends CharacterBody3D
 
 @onready var seat_marker: Marker3D = $SeatMarker
 @onready var exit_marker: Marker3D = $ExitMarker
+@onready var camera_pivot: Node3D = $CameraPivot
 
 var _driver: CharacterBody3D
 var _speed := 0.0
 var _entered_physics_frame := -1
 var _input_router: Node
 var _gravity: float = float(ProjectSettings.get_setting("physics/3d/default_gravity", 9.8))
+@export_range(0.1, 1.0, 0.05) var mouse_sensitivity := 0.003
+@export_range(0.5, 5.0, 0.1) var stick_look_speed := 2.2
 
 func _ready() -> void:
 	add_to_group("vehicles")
 	_input_router = get_tree().root.find_child("InputRouter", true, false)
+
+func _unhandled_input(event: InputEvent) -> void:
+	if _driver != null and event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		_apply_camera_delta(event.relative)
 
 func _physics_process(delta: float) -> void:
 	if _driver == null:
@@ -38,6 +45,7 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 
 func _update_driver_input(delta: float) -> void:
+	_update_camera_from_controller(delta)
 	var accelerate_input := _get_action_strength("vehicle_accelerate")
 	var brake_input := _get_action_strength("vehicle_brake")
 	var steering_input := 0.0
@@ -61,6 +69,27 @@ func _update_driver_input(delta: float) -> void:
 
 	if Engine.get_physics_frames() > _entered_physics_frame and _is_action_just_pressed("interact"):
 		exit_vehicle()
+
+func _update_camera_from_controller(delta: float) -> void:
+	if _input_router == null:
+		return
+	var look_vector: Vector2 = _input_router.call("get_look_vector")
+	camera_pivot.rotate_y(-look_vector.x * stick_look_speed * delta)
+	camera_pivot.rotation.x = clampf(
+		camera_pivot.rotation.x - look_vector.y * stick_look_speed * delta,
+		deg_to_rad(-35.0),
+		deg_to_rad(20.0)
+	)
+	var touch_delta: Vector2 = _input_router.call("consume_look_delta")
+	_apply_camera_delta(touch_delta)
+
+func _apply_camera_delta(delta: Vector2) -> void:
+	camera_pivot.rotate_y(-delta.x * mouse_sensitivity)
+	camera_pivot.rotation.x = clampf(
+		camera_pivot.rotation.x - delta.y * mouse_sensitivity,
+		deg_to_rad(-35.0),
+		deg_to_rad(20.0)
+	)
 
 func _get_action_strength(action_name: String) -> float:
 	if _input_router != null and _input_router.has_method("get_action_strength"):

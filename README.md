@@ -4,7 +4,7 @@
 
 ## وضعیت
 
-پروژه در مرحله‌ی Foundation / Greybox قرار دارد. کدهای پایه‌ی Player، Vehicle، Input، Save و Mission در مخزن ایجاد شده‌اند؛ اما تا زمان اجرای پروژه در Godot، هیچ‌کدام Runtime-Verified یا Accepted محسوب نمی‌شوند.
+پروژه در مرحله‌ی Foundation / Greybox قرار دارد. کدهای پایه‌ی Player، Vehicle، Input، Save، Mission، Health، Wallet و Wanted در مخزن ایجاد شده‌اند؛ اما تا زمان اجرای پروژه در Godot، هیچ‌کدام Runtime-Verified یا Accepted محسوب نمی‌شوند.
 
 ## فناوری و هدف
 
@@ -12,7 +12,7 @@
 - Third-person 3D
 - Single Player / Offline
 - Android Mobile و Android TV / Google TV
-- Touch برای موبایل، Gamepad برای TV؛ ریموت تلویزیون برای منوها
+- Touch برای موبایل، Gamepad و TV Remote برای منوها
 - فارسی و English
 - Modular Monolith
 
@@ -20,8 +20,8 @@
 
 1. مخزن را Clone کنید.
 2. پروژه را با Godot 4.7.2 باز کنید.
-3. Scene اصلی `res://scenes/bootstrap/game_root.tscn` را اجرا کنید.
-4. کنترل‌های Keyboard و تعامل با خودروی Greybox را بررسی کنید.
+3. Scene اصلی `res://scenes/menus/main_menu.tscn` اجرا می‌شود.
+4. با Start Game وارد Greybox شوید.
 5. آزمون‌های پایه را طبق [Test Strategy](tests/README.md) اجرا کنید.
 
 ## کنترل‌های Greybox
@@ -33,7 +33,8 @@
 - E یا Gamepad X: ورود / خروج خودرو
 - W/S یا Triggerها: گاز / ترمز
 - A/D یا Left Stick: فرمان
-- Escape یا Start: آزادسازی / گرفتن نشانگر ماوس
+- Escape یا Gamepad Start یا دکمه MENU موبایل: Pause
+- TV Remote / D-Pad: جابه‌جایی Focus در منوها
 
 ## مستندات
 
@@ -52,10 +53,11 @@
 | Repository source scaffold | Created |
 | Foundation source code | Authored |
 | Headless tests | Authored, not executed |
+| Main/Pause menu focus flow | Implemented in source, not verified |
 | Godot import / parse | Not verified |
 | Desktop runtime | Not verified |
 | Android export | Not verified |
 | Android Mobile | Not verified |
-| Android TV / Gamepad | Not verified |
+| Android TV / Remote / Gamepad | Not verified |
 | Touch UI | Implemented in source, not verified |
 | Final art / animation / city assets | Not implemented |

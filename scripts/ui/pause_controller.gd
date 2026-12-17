@@ -5,7 +5,6 @@ const PAUSE_MENU_SCENE := preload("res://scenes/ui/pause_menu.tscn")
 const MAIN_MENU_PATH := "res://scenes/menus/main_menu.tscn"
 
 var _menu: Node
-var _menu_overlay: Control
 var _input_router: Node
 var _is_paused := false
 
@@ -16,7 +15,6 @@ func _ready() -> void:
 	menu_layer.name = "PauseMenu"
 	add_child(menu_layer)
 	_menu = menu_layer.get_node("PauseOverlay")
-	_menu_overlay = _menu as Control
 	_menu.connect("resume_requested", _resume)
 	_menu.connect("restart_requested", _restart)
 	_menu.connect("main_menu_requested", _return_to_main_menu)
@@ -26,6 +24,7 @@ func _process(_delta: float) -> void:
 	if _input_router == null:
 		return
 	if bool(_input_router.call("is_action_just_pressed", "pause")):
+		_input_router.call("set_virtual_action", "pause", false)
 		if _is_paused:
 			_resume()
 		else:

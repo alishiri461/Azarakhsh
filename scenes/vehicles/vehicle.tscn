@@ -25,3 +25,11 @@ position = Vector3(0, 1.0, 0)
 
 [node name="ExitMarker" type="Marker3D" parent="."]
 position = Vector3(1.8, 0.2, 0)
+
+[node name="CameraPivot" type="Node3D" parent="."]
+position = Vector3(0, 2.8, 0)
+rotation = Vector3(-0.2, 0, 0)
+
+[node name="Camera3D" type="Camera3D" parent="CameraPivot"]
+position = Vector3(0, 0.3, 7.0)
+current = false

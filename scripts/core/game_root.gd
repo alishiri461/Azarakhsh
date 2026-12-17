@@ -56,6 +56,7 @@ func _register_services() -> void:
 	pause_controller = PAUSE_CONTROLLER.new()
 	pause_controller.name = "PauseController"
 	add_child(pause_controller)
+	pause_controller.connect("pause_state_changed", _on_pause_state_changed)
 
 	wallet_service = WALLET_SERVICE.new()
 	wallet_service.name = "WalletService"
@@ -130,6 +131,11 @@ func _save_game_state() -> void:
 		"wanted": {"level": int(wanted_manager.get("level"))},
 	}
 	save_service.call("save_game", payload)
+
+func _on_pause_state_changed(is_paused: bool) -> void:
+	game_mode = GameState.Mode.PAUSED if is_paused else GameState.Mode.PLAYING
+	if is_paused:
+		_save_game_state()
 
 func _on_mission_completed(_mission_id: StringName, reward_money: int) -> void:
 	if reward_money > 0:

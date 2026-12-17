@@ -1,5 +1,5 @@
 extends Node3D
-## Composition root. Creates runtime services and the initial playable greybox.
+## Composition root. Creates runtime services, restores session state and builds greybox gameplay.
 
 const INPUT_ROUTER := preload("res://scripts/input/input_router.gd")
 const SAVE_SERVICE := preload("res://scripts/save/save_service.gd")
@@ -19,13 +19,19 @@ var mission_manager: Node
 var localization_service: Node
 var wallet_service: Node
 var wanted_manager: Node
+var player_instance: Node3D
 var game_mode: GameState.Mode = GameState.Mode.BOOT
 
 func _ready() -> void:
 	_register_services()
 	_build_initial_world()
+	_restore_game_state()
 	_set_game_mode(GameState.Mode.PLAYING)
 	print("Azarakhsh foundation loaded. Runtime qualification is pending.")
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_WM_CLOSE_REQUEST:
+		_save_game_state()
 
 func _register_services() -> void:
 	input_router = INPUT_ROUTER.new()
@@ -58,11 +64,11 @@ func _build_initial_world() -> void:
 	world.name = "World"
 	add_child(world)
 
-	var player := PLAYER_SCENE.instantiate()
-	player.name = "Player"
-	player.position = Vector3(0.0, 1.0, 4.0)
-	player.connect("died", _on_player_died)
-	add_child(player)
+	player_instance = PLAYER_SCENE.instantiate()
+	player_instance.name = "Player"
+	player_instance.position = Vector3(0.0, 1.0, 4.0)
+	player_instance.connect("died", _on_player_died)
+	add_child(player_instance)
 
 	var vehicle := VEHICLE_SCENE.instantiate()
 	vehicle.name = "TestVehicle"
@@ -77,12 +83,55 @@ func _build_initial_world() -> void:
 	touch_controls.name = "TouchControls"
 	add_child(touch_controls)
 
+func _restore_game_state() -> void:
+	var data: Dictionary = save_service.call("load_game")
+	if data.is_empty():
+		return
+
+	var player_data: Variant = data.get("player", {})
+	if player_data is Dictionary:
+		var position_data: Variant = player_data.get("position", [])
+		if position_data is Array and position_data.size() == 3:
+			player_instance.global_position = Vector3(
+				float(position_data[0]),
+				float(position_data[1]),
+				float(position_data[2])
+			)
+		var health_node := player_instance.get_node_or_null("HealthComponent")
+		if health_node != null and player_data.has("health"):
+			health_node.call("set_health", float(player_data["health"]))
+
+	var wallet_data: Variant = data.get("wallet", {})
+	if wallet_data is Dictionary and wallet_data.has("balance"):
+		wallet_service.call("set_balance", int(wallet_data["balance"]))
+
+	var wanted_data: Variant = data.get("wanted", {})
+	if wanted_data is Dictionary and wanted_data.has("level"):
+		wanted_manager.call("restore_level", int(wanted_data["level"]))
+
+func _save_game_state() -> void:
+	if save_service == null or player_instance == null:
+		return
+	var health_node := player_instance.get_node_or_null("HealthComponent")
+	var health_value := float(health_node.get("current_health")) if health_node != null else 100.0
+	var position := player_instance.global_position
+	var payload := {
+		"player": {
+			"position": [position.x, position.y, position.z],
+			"health": health_value,
+		},
+		"wallet": {"balance": int(wallet_service.get("balance"))},
+		"wanted": {"level": int(wanted_manager.get("level"))},
+	}
+	save_service.call("save_game", payload)
+
 func _on_mission_completed(_mission_id: StringName, reward_money: int) -> void:
 	if reward_money > 0:
 		wallet_service.call("add_money", reward_money)
 
 func _on_player_died(_source: Node) -> void:
 	game_mode = GameState.Mode.GAME_OVER
+	_save_game_state()
 	print("Player defeated. Game-over flow is not implemented yet.")
 
 func _set_game_mode(next_mode: GameState.Mode) -> void:

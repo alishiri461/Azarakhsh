@@ -32,7 +32,7 @@ func heal(amount: float) -> bool:
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		_apply_camera_delta(event.relative)
-	if event.is_action_pressed("pause"):
+	if event is InputEventKey and event.is_action_pressed("pause"):
 		Input.mouse_mode = (
 			Input.MOUSE_MODE_VISIBLE
 			if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
@@ -130,7 +130,14 @@ func _set_vehicle(vehicle: Node3D) -> void:
 	_is_in_vehicle = vehicle != null
 	visible = not _is_in_vehicle
 	set_physics_process(not _is_in_vehicle)
-	if not _is_in_vehicle:
+	if _is_in_vehicle:
+		var vehicle_camera := vehicle.get_node_or_null("CameraPivot/Camera3D")
+		if vehicle_camera is Camera3D:
+			vehicle_camera.make_current()
+	else:
+		var player_camera := get_node_or_null("CameraPivot/Camera3D")
+		if player_camera is Camera3D:
+			player_camera.make_current()
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 func _on_health_depleted(source: Node) -> void:

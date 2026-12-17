@@ -11,6 +11,9 @@ const STRINGS := {
 		"hud.controls": "WASD / Arrow Keys: Move   |   Space: Jump   |   Esc: Mouse",
 		"hud.vehicle": "WASD: Drive   |   E: Exit",
 		"hud.loading": "Loading...",
+		"hud.health": "Health: %d / %d",
+		"hud.cash": "Cash: $%d",
+		"hud.wanted": "Wanted: %d / %d",
 	},
 	"fa": {
 		"game.title": "آذرخش",
@@ -18,6 +21,9 @@ const STRINGS := {
 		"hud.controls": "WASD / کلیدهای جهت: حرکت   |   Space: پرش   |   Esc: نشانگر",
 		"hud.vehicle": "WASD: رانندگی   |   E: خروج",
 		"hud.loading": "در حال بارگذاری...",
+		"hud.health": "سلامتی: %d / %d",
+		"hud.cash": "پول: %d",
+		"hud.wanted": "تحت تعقیب: %d / %d",
 	},
 }
 
